@@ -12,19 +12,19 @@
     "not_found_handling": "404-page"
   },
 
-  // STAP 4 (README): haal de // weg voor de 4 regels hieronder zodra het domein op Cloudflare 'Active' is
-  // "routes": [
-  //   { "pattern": "veerleillegems.be", "custom_domain": true },
-  //   { "pattern": "www.veerleillegems.be", "custom_domain": true }
-  // ],
+  // Het domein staat actief op Cloudflare; www stuurt de Worker zelf door naar veerleillegems.be
+  "routes": [
+    { "pattern": "veerleillegems.be", "custom_domain": true },
+    { "pattern": "www.veerleillegems.be", "custom_domain": true }
+  ],
 
   "r2_buckets": [
     { "binding": "BUCKET", "bucket_name": "veerle-fotos" }
   ],
 
-  // STAP 5 (README): in te vullen na het instellen van Cloudflare Access
+  // Cloudflare Access (Zero Trust → Access controls → Applications → "Beheer website Veerle")
   "vars": {
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "veerle-illegems.cloudflareaccess.com",
+    "ACCESS_AUD": "ed241e33e2cd422d01799f3c912aeef188dcfba573b409f8e1332925ae2e30be"
   }
 }
