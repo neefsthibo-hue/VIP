@@ -231,13 +231,13 @@
       const vh = innerHeight;
       if (hero && slides) {
         const y = Math.min(scrollY, hero.offsetHeight);
-        slides.style.transform = y > 0 ? `translate3d(0,${(y * 0.22).toFixed(1)}px,0)` : '';
+        slides.style.transform = y > 0 ? `translate3d(0,${(y * 0.38).toFixed(1)}px,0)` : '';
       }
       seen.forEach(box => {
         const el = target(box), r = box.getBoundingClientRect();
         const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
-        if (depth.get(el) === 'col') el.style.transform = `translate3d(0,${(p * Math.min(70, innerWidth * 0.06)).toFixed(1)}px,0)`;
-        else if (depth.get(el) === 'img') el.style.setProperty('--py', `${(p * r.height * 0.05).toFixed(1)}px`);
+        if (depth.get(el) === 'col') el.style.transform = `translate3d(0,${(p * Math.min(130, innerWidth * 0.1)).toFixed(1)}px,0)`;
+        else if (depth.get(el) === 'img') el.style.setProperty('--py', `${(p * r.height * 0.09).toFixed(1)}px`);
       });
     };
     const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
