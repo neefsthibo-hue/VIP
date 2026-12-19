@@ -178,6 +178,74 @@
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false); });
 
+  /* ---- scroll-effecten: zacht in beeld en wat diepte (niet bij "minder beweging") ---- */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    // Foto's bij "Recent werk" krijgen een kader, zodat de foto erin kan meebewegen
+    $$('.stagger img').forEach(img => {
+      const box = document.createElement('span');
+      box.className = 'pz';
+      img.replaceWith(box);
+      box.append(img);
+    });
+    $$('.gallery').forEach(g => g.classList.add('depth'));
+
+    // In beeld schuiven: elk blok één keer, kort na elkaar binnen dezelfde groep
+    const reveal = new IntersectionObserver(list => list.forEach(e => {
+      if (e.isIntersecting || e.boundingClientRect.bottom < 0) { e.target.classList.add('in'); reveal.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    [
+      ['.intro, .pagehead, .quote, .cta, .about .txt, .contact .txt, .legaltext', ':scope > *'],
+      ['.head', ':scope > div > *, :scope > a'],
+      ['.knobbox', ':scope > *'],
+      ['.about .wrap', ':scope > .ph, :scope > img'],
+      ['.steps', ':scope > div'],
+      ['.insta', ':scope > .label, :scope > .handle'],
+      ['.grid6', ':scope > img'],
+      ['.stagger > div', ':scope > .pz'],
+      ['.contact .wrap', ':scope > form'],
+      ['.gallery', ':scope > button', 3],
+    ].forEach(([parents, kids, cols]) => $$(parents).forEach(p => {
+      p.querySelectorAll(kids).forEach((el, i) => {
+        el.classList.add('rv');
+        el.style.setProperty('--i', cols ? i % cols : Math.min(i, 5));
+        reveal.observe(el);
+      });
+    }));
+
+    // Diepte: foto's bewegen iets trager dan de pagina, de tweede kolom van "Recent werk" sneller
+    const hero = $('.hero'), slides = $('.hero .slides');
+    if (hero && slides) hero.classList.add('depth');
+    const depth = new Map();
+    $$('.stagger > div + div').forEach(el => depth.set(el, 'col'));
+    $$('.pz img, .gallery.depth button img').forEach(el => depth.set(el, 'img'));
+    const seen = new Set();
+    const watch = new IntersectionObserver(list => list.forEach(e => {
+      if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
+    }), { rootMargin: '120px 0px' });
+    depth.forEach((_, el) => watch.observe(el.closest('.pz, button') || el));
+    const target = box => (box.matches('.pz, button') ? box.firstElementChild : box);
+
+    let ticking = false;
+    const frame = () => {
+      ticking = false;
+      const vh = innerHeight;
+      if (hero && slides) {
+        const y = Math.min(scrollY, hero.offsetHeight);
+        slides.style.transform = y > 0 ? `translate3d(0,${(y * 0.22).toFixed(1)}px,0)` : '';
+      }
+      seen.forEach(box => {
+        const el = target(box), r = box.getBoundingClientRect();
+        const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
+        if (depth.get(el) === 'col') el.style.transform = `translate3d(0,${(p * Math.min(70, innerWidth * 0.06)).toFixed(1)}px,0)`;
+        else if (depth.get(el) === 'img') el.style.setProperty('--py', `${(p * r.height * 0.05).toFixed(1)}px`);
+      });
+    };
+    const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    kick();
+  }
+
   /* ---- contactformulier (Web3Forms) ---- */
   $$('form[data-form]').forEach(form => {
     const status = $('.status', form);
