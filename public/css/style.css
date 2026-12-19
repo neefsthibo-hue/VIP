@@ -74,17 +74,43 @@ section{padding:clamp(80px,9vw,140px) var(--pad)}
 .intro h1{font-size:clamp(42px,6.4vw,96px);line-height:1.02;letter-spacing:-.01em;max-width:11ch;text-wrap:balance}
 .intro p{margin:0;max-width:480px;font-size:clamp(16px,1.25vw,18px);line-height:1.7;font-weight:300;color:#4A4448}
 
-/* ---------- categorieën ---------- */
-.cats{padding-left:0;padding-right:0;padding-top:0}
-.cats .head{padding:0 var(--pad)}
-.cat-row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--pad);scroll-padding:0 var(--pad)}
-.cat-row::-webkit-scrollbar{display:none}
-.cat-row a{flex:0 0 66%;display:flex;flex-direction:column;gap:14px;text-decoration:none;scroll-snap-align:start}
-.cat-row img{width:100%;aspect-ratio:3/4;object-fit:cover}
-.cat-row span{display:flex;flex-direction:column;gap:4px}
-.cat-row i{font:italic 26px/1.2 var(--serif)}
-.cat-row small{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
-@media(min-width:900px){.cat-row a{flex-basis:calc((100% - 64px)/5)}}
+/* ---------- portfolio: draai aan de knop ---------- */
+.knob{padding-top:clamp(8px,2vw,24px)}
+.knob .head{gap:20px;margin-bottom:clamp(36px,4vw,64px)}
+.knob h2{font-size:clamp(36px,4.6vw,70px);line-height:1.02}
+.knob .head p{margin:0;max-width:360px;font-weight:300;line-height:1.7;color:#4A4448}
+.knobbox{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(36px,5vw,88px)}
+.dial{--d:min(84vw,380px);position:relative;flex:none;width:var(--d);aspect-ratio:1;border-radius:50%;background:var(--dark);
+  box-shadow:inset 0 0 0 10px var(--ink),inset 0 0 0 11px #3A3539,0 30px 60px rgba(15,14,16,.28);
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.dial.grab{cursor:grabbing}
+.dial .tick{position:absolute;left:50%;top:6px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--lilac);box-shadow:0 0 12px var(--lilac)}
+.dl{position:absolute;left:50%;top:50%;width:92px;height:44px;margin:-22px 0 0 -46px;padding:0;border:0;background:none;
+  font:500 11px/1 var(--sans);letter-spacing:.22em;padding-left:.22em;text-transform:uppercase;color:var(--muted-d);
+  transform:rotate(var(--a)) translateY(calc(var(--d) * -.36)) rotate(calc(-1 * var(--a)));
+  transition:transform .9s cubic-bezier(.65,0,.35,1),color .4s}
+@media (hover:hover){.dl:hover{color:var(--light)}}
+.dl[aria-pressed="true"]{color:var(--lilac)}
+.dial.grab .dl{transition:color .4s}
+.hub{position:absolute;inset:30%;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px #3A3539,0 0 40px rgba(202,178,207,.22);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
+.hub i{font:italic 400 clamp(24px,3vw,32px)/1.1 var(--serif);color:var(--light)}
+.hub small{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--lilac)}
+.flowbox{flex:1 1 420px;max-width:720px;display:flex;flex-direction:column;gap:18px}
+.stage{position:relative;height:clamp(300px,34vw,480px);perspective:1400px;touch-action:pan-y}
+.fg{position:absolute;inset:0;display:block;visibility:hidden;transition:visibility 0s .8s}
+.fg.on{visibility:visible;transition-delay:0s;z-index:1}
+.fg figure{position:absolute;left:50%;top:0;width:56%;height:100%;margin:0 0 0 -28%;opacity:0;
+  transform:translateX(calc(var(--dir,1) * 75%)) rotateY(calc(var(--dir,1) * -50deg)) scale(.7);
+  transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .6s}
+.fg.park figure{transition:none}
+.fg.on figure{opacity:.75}
+.fg.on .c-m{opacity:1;transform:none;z-index:3}
+.fg.on .c-l{transform:translateX(-58%) rotateY(38deg) scale(.82)}
+.fg.on .c-r{transform:translateX(58%) rotateY(-38deg) scale(.82)}
+.fg img,.fg .ph{width:100%;height:100%;object-fit:cover;box-shadow:0 30px 70px rgba(15,14,16,.3);-webkit-user-drag:none}
+.fg .ph{box-shadow:none;border:1px dashed #B9AFB6;background:none}
+.knobbox .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- recent werk ---------- */
 .work .wrap{max-width:960px}
@@ -175,7 +201,6 @@ footer small{font-size:11px;letter-spacing:.12em;color:var(--muted-d)}
 .paras{display:flex;flex-direction:column;gap:16px}
 .about img.portrait{flex:1 1 300px;max-width:480px;width:100%;aspect-ratio:4/5;object-fit:cover}
 .gallery .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
-.cat-row .ph{width:100%;aspect-ratio:3/4}
 
 /* ---------- audit: prijs, wettelijke info, privacy ---------- */
 .price{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 0;font:italic 400 clamp(19px,1.8vw,24px)/1.4 var(--serif);color:var(--ink);max-width:520px}

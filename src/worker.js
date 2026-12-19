@@ -141,13 +141,7 @@ function render(res, c) {
       element(el) {
         const slot = el.getAttribute('data-slot');
         if (slot === 'hero') el.setInnerContent(v.hero.map(p => imgTag(p, { lazy: false, sizes: '(min-width:900px) 34vw, 100vw' })).join(''), { html: true });
-        if (slot === 'cats') {
-          el.setInnerContent(META.cats.map(({ slug, title, sub }) => {
-            const cover = v.inCat(slug)[0];
-            const pic = cover ? imgTag(cover, { alt: '', sizes: '(min-width:900px) 20vw, 66vw' }) : '<div class="ph">Binnenkort</div>';
-            return `<a href="${slug}.html">${pic}<span><i>${esc(title)}</i><small>${esc(sub)}</small></span></a>`;
-          }).join(''), { html: true });
-        }
+        if (slot === 'dial') el.setInnerContent(dialHtml(v), { html: true });
         if (slot === 'recent') {
           const r = v.recent;
           const col = (list, ratios) => `<div>${list.map((p, i) => p ? imgTag(p, { style: `aspect-ratio:${ratios[i]}`, sizes: '(min-width:900px) 40vw, 50vw' }) : '').join('')}</div>`;
@@ -201,6 +195,26 @@ function render(res, c) {
   out.headers.delete('last-modified');
   out.headers.delete('content-length');
   return out;
+}
+
+/** Draaiknop op de homepage: per categorie de eerste drie foto's (midden = omslag). Zelfde opmaak als dial_html() in tools/build.py. */
+function dialHtml(v) {
+  const step = 360 / META.cats.length;
+  const count = n => (n ? `${n} ${n === 1 ? 'beeld' : 'beelden'}` : 'Binnenkort');
+  const labels = META.cats.map(({ slug, title, sub }, i) =>
+    `<button type="button" class="dl" aria-pressed="${i ? 'false' : 'true'}" data-href="/${slug}" data-sub="${esc(sub)}" ` +
+    `data-count="${count(v.inCat(slug).length)}" style="--a:${i * step}deg">${esc(title)}</button>`).join('');
+  const groups = META.cats.map(({ slug, title }, i) => {
+    const figs = v.inCat(slug).slice(0, 3).map((p, j) =>
+      `<figure class="${['c-m', 'c-l', 'c-r'][j]}">${imgTag(p, { sizes: '(min-width:900px) 400px, 56vw' })}</figure>`).join('');
+    return `<a class="fg${i ? '' : ' on'}" href="/${slug}" aria-label="Bekijk alles in ${esc(title)}">` +
+      `${figs || '<figure class="c-m"><div class="ph">Binnenkort</div></figure>'}</a>`;
+  }).join('');
+  const { slug, title, sub } = META.cats[0];
+  return `<div class="dial" role="group" aria-label="Kies een soort shoot"><span class="tick" aria-hidden="true"></span>${labels}` +
+    `<div class="hub"><i>${esc(title)}</i><small>${count(v.inCat(slug).length)}</small></div></div>` +
+    `<div class="flowbox"><div class="stage">${groups}</div>` +
+    `<div class="foot"><span class="sub">${esc(sub)}</span><a class="more" href="/${slug}">Alles in ${esc(title)}</a></div></div>`;
 }
 
 /** '0470 12 34 56' → '+32470123456' (voor bel- en WhatsApp-links) */
