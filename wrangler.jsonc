@@ -1,0 +1,30 @@
+{
+  // veerleillegems.be — Cloudflare Worker met de website, de foto's en de beheerpagina
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "veerle-illegems",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // De Worker vult de pagina's in; stijl, scripts en vaste afbeeldingen gaan rechtstreeks (gratis, sneller)
+    "run_worker_first": ["/*", "!/css/*", "!/js/*", "!/img/*", "!/fonts/*"],
+    "not_found_handling": "404-page"
+  },
+
+  // STAP 4 (README): haal de // weg voor de 4 regels hieronder zodra het domein op Cloudflare 'Active' is
+  // "routes": [
+  //   { "pattern": "veerleillegems.be", "custom_domain": true },
+  //   { "pattern": "www.veerleillegems.be", "custom_domain": true }
+  // ],
+
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "veerle-fotos" }
+  ],
+
+  // STAP 5 (README): in te vullen na het instellen van Cloudflare Access
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  }
+}

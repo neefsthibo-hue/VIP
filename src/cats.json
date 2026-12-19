@@ -1,0 +1,29 @@
+{
+ "cats": [
+  {
+   "slug": "liefde",
+   "title": "Liefde",
+   "sub": "Huwelijk & koppels"
+  },
+  {
+   "slug": "mensen",
+   "title": "Mensen",
+   "sub": "Portret"
+  },
+  {
+   "slug": "dieren",
+   "title": "Dieren",
+   "sub": "Dierenvriend"
+  },
+  {
+   "slug": "events",
+   "title": "Events",
+   "sub": "Podium & feest"
+  },
+  {
+   "slug": "kunst",
+   "title": "Kunst",
+   "sub": "Art · fotografie"
+  }
+ ]
+}

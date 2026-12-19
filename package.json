@@ -1,0 +1,13 @@
+{
+  "name": "veerle-illegems",
+  "private": true,
+  "description": "Website van Veerle Illegems Photography met eigen beheerpagina (Cloudflare Workers + R2)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "python tools/build.py"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

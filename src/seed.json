@@ -1,0 +1,240 @@
+{
+ "v": 1,
+ "texts": {
+  "intro": "Fotografe in Hoevenen en omgeving voor liefde, mensen, dieren, events en kunst.",
+  "over_kort": "Ik fotografeer wat mensen raakt: liefde, mensen, dieren, events en kunst. Ik hou van licht en schaduw, van zwart-wit en van beelden met een verhaal. Tijdens een shoot neem ik de tijd, zodat je je op je gemak voelt en gewoon jezelf kunt zijn.",
+  "over_lang": "Ik ben Veerle, fotografe uit Hoevenen. Fotograferen is voor mij momenten vasthouden die anders voorbijgaan: een blik, een hand die een andere vastneemt, een hond die even stilzit.\n\nMijn beelden zijn vaak donker en intiem, met veel zwart-wit en een kleuraccent hier en daar. Ik werk graag met natuurlijk licht en met de plek die bij jou past.\n\nEen shoot met mij is rustig en ontspannen. Je hoeft niet te kunnen poseren: ik help je waar nodig en laat je zo veel mogelijk jezelf zijn.",
+  "review": "",
+  "review_naam": "",
+  "email": "",
+  "facebook": "",
+  "w3f_key": "",
+  "telefoon": "",
+  "adres": "",
+  "kbo": "",
+  "cat_liefde": "Jullie trouwdag, een verloving of een zwangerschapsshoot: ik leg de grote momenten vast, en vooral de kleine daartussen.",
+  "prijs_liefde": "",
+  "cat_mensen": "Een portret dat echt over jou gaat. In de studio of op locatie, in kleur of in zwart-wit.",
+  "prijs_mensen": "",
+  "cat_dieren": "Je hond, kat of paard hoort er gewoon bij. Ik neem de tijd, zodat ook je dier zich op zijn gemak voelt.",
+  "prijs_dieren": "",
+  "cat_events": "Een optreden, een feest of een bijzondere dag: ik fotografeer de sfeer zoals ze echt was.",
+  "prijs_events": "",
+  "cat_kunst": "Vrij werk en concepten waarin ik mijn eigen beeldtaal zoek. Heb je een idee? Ik denk graag mee.",
+  "prijs_kunst": ""
+ },
+ "photos": [
+  {
+   "id": "trouwwagen",
+   "cat": "liefde",
+   "src": "/img/trouwwagen.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Voeten van de bruid uit het raam van een witte trouwwagen",
+   "t": 0
+  },
+  {
+   "id": "bruid-boeket",
+   "cat": "liefde",
+   "src": "/img/bruid-boeket.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Bruid met een boeket droogbloemen",
+   "t": 0
+  },
+  {
+   "id": "koppel-zwanger",
+   "cat": "liefde",
+   "src": "/img/koppel-zwanger.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Zwangerschapsportret van een koppel in zwart-wit",
+   "t": 0
+  },
+  {
+   "id": "hoed",
+   "cat": "mensen",
+   "src": "/img/hoed.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Vrouw met een hoed in zwart-wit",
+   "t": 0
+  },
+  {
+   "id": "portret-zwartwit",
+   "cat": "mensen",
+   "src": "/img/portret-zwartwit.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Zwart-witportret van een vrouw in een donkere studio",
+   "t": 0
+  },
+  {
+   "id": "closeup",
+   "cat": "mensen",
+   "src": "/img/closeup.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Close-upportret van een vrouw",
+   "t": 0
+  },
+  {
+   "id": "rozen",
+   "cat": "mensen",
+   "src": "/img/rozen.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Portret met rode rozen",
+   "t": 0
+  },
+  {
+   "id": "waterval",
+   "cat": "mensen",
+   "src": "/img/waterval.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Vrouw met opgeheven armen bij een waterval",
+   "t": 2
+  },
+  {
+   "id": "jeansjas",
+   "cat": "mensen",
+   "src": "/img/jeansjas.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Beschilderde jeansjas met zonnebloem en vlinder",
+   "t": 3
+  },
+  {
+   "id": "spiegeling",
+   "cat": "mensen",
+   "src": "/img/spiegeling.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Man met een spiegeling in zwart-wit",
+   "t": 4
+  },
+  {
+   "id": "teckel",
+   "cat": "dieren",
+   "src": "/img/teckel.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Teckel op een bospad in de herfst",
+   "t": 0
+  },
+  {
+   "id": "herder",
+   "cat": "dieren",
+   "src": "/img/herder.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Herder in close-up",
+   "t": 0
+  },
+  {
+   "id": "border-collie",
+   "cat": "dieren",
+   "src": "/img/border-collie.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Border collie in zwart-wit",
+   "t": 0
+  },
+  {
+   "id": "witte-hond",
+   "cat": "dieren",
+   "src": "/img/witte-hond.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Witte hond in de herfstbladeren",
+   "t": 5
+  },
+  {
+   "id": "chihuahua",
+   "cat": "dieren",
+   "src": "/img/chihuahua.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Chihuahua in zwart-wit",
+   "t": 0
+  },
+  {
+   "id": "zangeres",
+   "cat": "events",
+   "src": "/img/zangeres.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Zangeres op een donker podium",
+   "t": 0
+  },
+  {
+   "id": "wolk",
+   "cat": "kunst",
+   "src": "/img/wolk.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Vrouw met een wolk voor het gezicht",
+   "t": 0
+  },
+  {
+   "id": "rode-tule",
+   "cat": "kunst",
+   "src": "/img/rode-tule.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Benen in rode tule tussen rozenblaadjes",
+   "t": 0
+  },
+  {
+   "id": "schilderij",
+   "cat": "kunst",
+   "src": "/img/schilderij.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Rode schilderijen met koikarpers",
+   "t": 0
+  },
+  {
+   "id": "sinaasappel",
+   "cat": "kunst",
+   "src": "/img/sinaasappel.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Stilleven met sinaasappel en blauwe bessen",
+   "t": 6
+  },
+  {
+   "id": "bessen",
+   "cat": "kunst",
+   "src": "/img/bessen.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Donker stilleven met bessen",
+   "t": 1
+  },
+  {
+   "id": "slak",
+   "cat": "kunst",
+   "src": "/img/slak.jpg",
+   "w": 400,
+   "h": 533,
+   "alt": "Slak op hout in zwart-wit",
+   "t": 0
+  }
+ ],
+ "hero": [
+  "portret-zwartwit",
+  "bruid-boeket",
+  "herder",
+  "rozen",
+  "border-collie",
+  "wolk"
+ ],
+ "recent": [
+  "rozen",
+  "koppel-zwanger",
+  "border-collie",
+  "rode-tule"
+ ]
+}

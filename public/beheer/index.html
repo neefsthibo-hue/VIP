@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beheer · Veerle Illegems Photography</title>
+<meta name="claude:search" content="Beheerpagina van een fotografenwebsite op de gsm: foto's per categorie opladen, verschuiven, verwijderen en als slider- of recente foto aanduiden, teksten aanpassen en instellingen zoals e-mailadres en Facebooklink.">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="beheer.css">
+</head>
+<body>
+<header class="bar">
+  <img src="../img/logo.svg" alt="" width="34" height="34">
+  <div class="who"><b>Beheer</b><small id="who">website</small></div>
+  <a class="view" href="../index.html" target="_blank" rel="noopener">Bekijk site</a>
+</header>
+
+<p class="banner" id="demo" hidden>Dit is een voorbeeld. Wijzigingen worden niet bewaard en foto's blijven op je toestel.</p>
+<div class="banner bad" id="expired" hidden>
+  <span id="expired-msg">Je bent afgemeld.</span>
+  <button type="button" class="btn small" id="reload">Opnieuw inloggen</button>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Onderdelen">
+  <button role="tab" id="tab-fotos" aria-controls="p-fotos" aria-selected="true">Foto's</button>
+  <button role="tab" id="tab-teksten" aria-controls="p-teksten" aria-selected="false" tabindex="-1">Teksten</button>
+  <button role="tab" id="tab-instellingen" aria-controls="p-instellingen" aria-selected="false" tabindex="-1">Instellingen</button>
+</nav>
+
+<main>
+  <p class="loading" id="loading">Even laden…</p>
+
+  <section id="p-fotos" role="tabpanel" aria-labelledby="tab-fotos" hidden>
+    <div class="chips" id="chips" role="radiogroup" aria-label="Categorie"></div>
+    <p class="hint" id="cat-hint"></p>
+    <div class="uploader">
+      <label class="btn upload" for="files">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v12M2 8h12"/></svg>
+        <span id="upload-label">Foto's toevoegen</span>
+      </label>
+      <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" multiple class="sr">
+      <div class="progress" id="progress" hidden><div class="track"><i id="progress-bar"></i></div><span id="progress-text"></span></div>
+    </div>
+    <p class="counts" id="counts"></p>
+    <ul class="cards" id="cards"></ul>
+    <p class="empty" id="empty" hidden>Nog geen foto's in deze categorie.</p>
+  </section>
+
+  <section id="p-teksten" role="tabpanel" aria-labelledby="tab-teksten" hidden>
+    <form id="f-teksten" class="fields" novalidate></form>
+  </section>
+
+  <section id="p-instellingen" role="tabpanel" aria-labelledby="tab-instellingen" hidden>
+    <form id="f-instellingen" class="fields" novalidate></form>
+    <div class="account">
+      <p>Ingelogd als <b id="who2">–</b></p>
+      <a class="btn ghost" id="logout" href="/cdn-cgi/access/logout">Afmelden</a>
+    </div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <span id="save-state">Niet-bewaarde wijzigingen</span>
+  <button type="button" class="btn" id="save">Bewaren</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<template id="card-tpl">
+  <li class="card">
+    <div class="pic"><img alt="" loading="lazy"></div>
+    <div class="body">
+      <div class="top"><span class="pos"></span><button type="button" class="link del">Verwijderen</button></div>
+      <div class="row move">
+        <button type="button" class="icon prev" aria-label="Eén plaats naar voren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3L5 8l5 5"/></svg></button>
+        <button type="button" class="icon next" aria-label="Eén plaats naar achteren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg></button>
+        <button type="button" class="pill first">Vooraan zetten</button>
+      </div>
+      <div class="row flags">
+        <label class="tog"><input type="checkbox" data-flag="hero"><span>Slider</span></label>
+        <label class="tog"><input type="checkbox" data-flag="recent"><span>Recent werk</span></label>
+      </div>
+      <label class="alt"><span>Beschrijving</span><input type="text" maxlength="200" placeholder="Bv. bruid met boeket"></label>
+      <div class="confirm" hidden><span>Deze foto verwijderen?</span><button type="button" class="pill danger yes">Ja, verwijder</button><button type="button" class="pill no">Nee</button></div>
+    </div>
+  </li>
+</template>
+
+<script src="beheer.js"></script>
+</body>
+</html>
