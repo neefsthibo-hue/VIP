@@ -121,13 +121,26 @@ def hero_html():
     return ''.join(f'<img src="{src(f)}" alt="{escape(PHOTOS[f])}" width="400" height="533">' for f in HERO)
 
 
-def cats_html():
-    out = ''
-    for slug, title, sub, photos in CATS:
-        f = photos[0][0]
-        out += (f'<a href="{slug}.html"><img src="{src(f)}" alt="" width="400" height="533" loading="lazy">'
-                f'<span><i>{title}</i><small>{escape(sub)}</small></span></a>')
-    return out
+def count_text(n):
+    return f'{n} {"beeld" if n == 1 else "beelden"}' if n else 'Binnenkort'
+
+
+def dial_html():
+    """Draaiknop met per categorie de eerste drie foto's (midden = omslag, dan links, dan rechts)."""
+    step = 360 / len(CATS)
+    labels = ''.join(
+        f'<button type="button" class="dl" aria-pressed="{"false" if i else "true"}" data-href="{slug}.html" '
+        f'data-sub="{escape(sub)}" data-count="{count_text(len(photos))}" style="--a:{i * step:g}deg">{title}</button>'
+        for i, (slug, title, sub, photos) in enumerate(CATS))
+    groups = ''
+    for i, (slug, title, _, photos) in enumerate(CATS):
+        figs = ''.join(f'<figure class="{c}">{img(f)}</figure>' for (f, _), c in zip(photos, ('c-m', 'c-l', 'c-r')))
+        groups += f'<a class="fg{"" if i else " on"}" href="{slug}.html" aria-label="Bekijk alles in {title}">{figs or "<figure class=\"c-m\"><div class=\"ph\">Binnenkort</div></figure>"}</a>'
+    slug, title, sub, photos = CATS[0]
+    return (f'<div class="dial" role="group" aria-label="Kies een soort shoot"><span class="tick" aria-hidden="true"></span>{labels}'
+            f'<div class="hub"><i>{title}</i><small>{count_text(len(photos))}</small></div></div>'
+            f'<div class="flowbox"><div class="stage">{groups}</div>'
+            f'<div class="foot"><span class="sub">{escape(sub)}</span><a class="more" href="{slug}.html">Alles in {title}</a></div></div>')
 
 
 def recent_html():
@@ -278,7 +291,7 @@ def home():
     }, ensure_ascii=False)
     return (head('Fotograaf Hoevenen & Antwerpen · Veerle Illegems Photography',
                  'Veerle Illegems is fotografe in Hoevenen, Stabroek, Kapellen, Ekeren, Brasschaat en Antwerpen: huwelijk, portret, huisdieren, events en fine art.',
-                 'Portfoliowebsite van een fotografe met een fotoslider, vijf fotocategorieën, recent werk, een over-mij-blok, werkwijze en een contactformulier. Donkere en ivoorkleurige vlakken met een elegante schreefletter. Vergelijkbaar met een trouw- of portretfotografensite.',
+                 'Portfoliowebsite van een fotografe met een fotoslider, een draaiknop om tussen vijf fotocategorieën te wisselen, recent werk, een over-mij-blok, werkwijze en een contactformulier. Donkere en ivoorkleurige vlakken met een elegante schreefletter. Vergelijkbaar met een trouw- of portretfotografensite.',
                  '/', f'<script type="application/ld+json">{ld}</script>\n')
             + f'''<section class="hero">
   <div class="scrim" aria-hidden="true"></div>
@@ -293,9 +306,9 @@ def home():
   <a class="btn" href="#portfolio">Bekijk het portfolio</a>
 </section>
 
-<section class="cats" id="portfolio">
-  <div class="head"><div><span class="label">Portfolio</span><h2>Wat ik fotografeer</h2></div><a class="more" href="liefde.html">Alles bekijken</a></div>
-  <div class="cat-row" data-slot="cats">{cats_html()}</div>
+<section class="knob" id="portfolio">
+  <div class="head"><div><span class="label">Portfolio</span><h2>Draai aan <em>de knop</em></h2></div><p>Elke stand is een ander soort shoot. Kies er een en het werk schuift mee.</p></div>
+  <div class="knobbox" data-slot="dial">{dial_html()}</div>
 </section>
 
 <section class="dark work">

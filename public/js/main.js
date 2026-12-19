@@ -49,6 +49,105 @@
     update();
   }
 
+  /* ---- portfolio: draai aan de knop ---- */
+  const dial = $('.dial');
+  if (dial) {
+    const box = dial.closest('.knobbox');
+    const labels = $$('.dl', dial), groups = $$('.fg', box), stage = $('.stage', box);
+    const hubTitle = $('.hub i', dial), hubCount = $('.hub small', dial);
+    const sub = $('.foot .sub', box), all = $('.foot .more', box);
+    const n = labels.length, step = 360 / n;
+    const mod = i => ((i % n) + n) % n;
+    const shortest = (from, to) => { let d = mod(to - from); if (d > n / 2) d -= n; return d; };
+    let cur = 0, rot = 0;
+
+    const place = () => labels.forEach((b, i) => b.style.setProperty('--a', `${i * step - rot}deg`));
+    const show = i => { // wissel de foto's en de teksten naar categorie i
+      if (i === cur) return;
+      const dir = Math.sign(shortest(cur, i)) || 1, old = groups[cur], next = groups[i];
+      next.classList.add('park'); // de nieuwe foto's klaarzetten aan de kant waar ze vandaan komen
+      next.style.setProperty('--dir', dir);
+      void next.offsetWidth;
+      next.classList.remove('park');
+      old.style.setProperty('--dir', -dir);
+      old.classList.remove('on');
+      next.classList.add('on');
+      labels[cur].setAttribute('aria-pressed', 'false');
+      labels[i].setAttribute('aria-pressed', 'true');
+      cur = i;
+      const b = labels[i];
+      hubTitle.textContent = b.textContent;
+      hubCount.textContent = b.dataset.count;
+      sub.textContent = b.dataset.sub;
+      all.href = b.dataset.href;
+      all.textContent = `Alles in ${b.textContent}`;
+    };
+    const turnTo = i => { const d = shortest(cur, mod(i)); if (!d) return; rot += d * step; place(); show(mod(i)); };
+
+    let drag = null, dragged = false;
+    labels.forEach((b, i) => b.addEventListener('click', () => { if (!dragged) turnTo(i); }));
+    dial.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      turnTo(cur + d);
+      labels[cur].focus();
+    });
+
+    // De knop zelf ronddraaien met muis of vinger; loslaten klikt hem vast op de dichtste stand
+    const angle = e => {
+      const r = dial.getBoundingClientRect();
+      return Math.atan2(e.clientX - (r.left + r.width / 2), (r.top + r.height / 2) - e.clientY) * 180 / Math.PI;
+    };
+    dial.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, last: angle(e), turned: 0, rot0: rot, live: false };
+      dragged = false;
+    });
+    dial.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.live) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+        drag.live = dragged = true;
+        dial.setPointerCapture(e.pointerId);
+        dial.classList.add('grab');
+      }
+      let a = angle(e), da = a - drag.last;
+      if (da > 180) da -= 360;
+      if (da < -180) da += 360;
+      drag.last = a;
+      drag.turned += da;
+      rot = drag.rot0 - drag.turned;
+      place();
+      show(mod(Math.round(rot / step)));
+    });
+    const release = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const live = drag.live;
+      drag = null;
+      if (!live) return;
+      dial.classList.remove('grab');
+      rot = Math.round(rot / step) * step;
+      place();
+      setTimeout(() => { dragged = false; });
+    };
+    dial.addEventListener('pointerup', release);
+    dial.addEventListener('pointercancel', release);
+
+    // Over de foto's vegen draait de knop één stand verder
+    let swipe = null, swiped = false;
+    stage.addEventListener('pointerdown', e => { swipe = { id: e.pointerId, x: e.clientX, y: e.clientY }; swiped = false; });
+    stage.addEventListener('pointerup', e => {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; turnTo(cur + (dx < 0 ? 1 : -1)); }
+    });
+    stage.addEventListener('pointercancel', () => { swipe = null; });
+    stage.addEventListener('click', e => { if (swiped) { e.preventDefault(); swiped = false; } }, true);
+    stage.addEventListener('dragstart', e => e.preventDefault());
+  }
+
   /* ---- lightbox voor de galerij ---- */
   const lb = $('#lb');
   const shots = $$('.gallery button');

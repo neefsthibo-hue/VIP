@@ -197,7 +197,7 @@
     const title = cats.find(c => c.slug === cat)?.title || '';
     $('#cat-hint').textContent = solo
       ? 'Deze foto staat bij "Over mij". Een nieuwe foto vervangt de vorige.'
-      : `De eerste foto is de omslag van ${title} op de homepage. Nieuwe foto's komen achteraan.`;
+      : `De eerste 3 foto's draaien mee in de knop op de homepage; de eerste staat in het midden. Nieuwe foto's komen achteraan.`;
     $('#upload-label').textContent = solo ? (list.length ? 'Andere foto kiezen' : 'Foto kiezen') : "Foto's toevoegen";
     $('#files').multiple = !solo;
     const counts = $('#counts');

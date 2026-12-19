@@ -144,7 +144,7 @@ Heb je vóór deze versie al teksten bewaard in /beheer, dan blijven die staan. 
 
 - Kies bovenaan een categorie: Liefde, Mensen, Dieren, Events, Kunst of *Foto van jezelf*.
 - Kies **Foto's toevoegen**. Je mag er meerdere tegelijk kiezen. Ze worden automatisch verkleind.
-- De **eerste foto** van een categorie is de omslag op de homepage. Met **‹ ›** schuif je een foto één plaats op. **Vooraan zetten** maakt er meteen de omslag van.
+- De **eerste 3 foto's** van een categorie verschijnen bij "Draai aan de knop" op de homepage; de eerste (de omslag) staat in het midden. Met **‹ ›** schuif je een foto één plaats op. **Vooraan zetten** maakt er meteen de omslag van.
 - **Slider**: de grote foto's bovenaan de homepage. Je kiest er maximaal 9. Het mooist is 3, 6 of 9, want op een computer staan er 3 naast elkaar.
 - **Recent werk**: maximaal 4 foto's op de homepage. Kies je er minder, dan vullen je nieuwste foto's de rest aan.
 - **Beschrijving**: een paar woorden over wat er op de foto staat. Dat helpt Google en mensen met een schermlezer.
