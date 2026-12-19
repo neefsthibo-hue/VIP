@@ -33,6 +33,7 @@
   <p class="loading" id="loading">Even laden…</p>
 
   <section id="p-fotos" role="tabpanel" aria-labelledby="tab-fotos" hidden>
+    <div class="order" id="order" role="group" aria-label="Volgorde op de homepage"></div>
     <div class="chips" id="chips" role="radiogroup" aria-label="Categorie"></div>
     <p class="hint" id="cat-hint"></p>
     <div class="uploader">
@@ -84,6 +85,20 @@
       </div>
       <label class="alt"><span>Beschrijving</span><input type="text" maxlength="200" placeholder="Bv. bruid met boeket"></label>
       <div class="confirm" hidden><span>Deze foto verwijderen?</span><button type="button" class="pill danger yes">Ja, verwijder</button><button type="button" class="pill no">Nee</button></div>
+    </div>
+  </li>
+</template>
+
+<template id="slot-tpl">
+  <li class="slot">
+    <div class="sp">
+      <img alt="" loading="lazy">
+      <b></b>
+      <button type="button" class="x"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div class="row">
+      <button type="button" class="icon prev" aria-label="Eén plaats naar voren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3L5 8l5 5"/></svg></button>
+      <button type="button" class="icon next" aria-label="Eén plaats naar achteren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg></button>
     </div>
   </li>
 </template>

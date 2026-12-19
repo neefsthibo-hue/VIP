@@ -146,6 +146,7 @@ Heb je vóór deze versie al teksten bewaard in /beheer, dan blijven die staan. 
 - Kies **Foto's toevoegen**. Je mag er meerdere tegelijk kiezen. Ze worden automatisch verkleind.
 - De **eerste 3 foto's** van een categorie verschijnen bij "Draai aan de knop" op de homepage; de eerste (de omslag) staat in het midden. Met **‹ ›** schuif je een foto één plaats op. **Vooraan zetten** maakt er meteen de omslag van.
 - **Slider**: de grote foto's bovenaan de homepage. Je kiest er maximaal 9. Het mooist is 3, 6 of 9, want op een computer staan er 3 naast elkaar.
+- **Volgorde van de slider en Recent werk**: bovenaan bij Foto's staan ze allebei op een rij. Met **‹ ›** schuif je een foto één plaats op, met **×** haal je hem eruit.
 - **Recent werk**: maximaal 4 foto's op de homepage. Kies je er minder, dan vullen je nieuwste foto's de rest aan.
 - **Beschrijving**: een paar woorden over wat er op de foto staat. Dat helpt Google en mensen met een schermlezer.
 - **Verwijderen** vraagt eerst of je het zeker bent.

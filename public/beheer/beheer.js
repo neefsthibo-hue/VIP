@@ -135,6 +135,10 @@
       }
       if (!body.on && has) c[body.list] = list.filter(id => id !== body.id);
     }
+    if (action === 'order' && body.list in LIMITS) {
+      const ids = c[body.list], i = ids.indexOf(body.id), j = i + (body.dir === -1 ? -1 : 1);
+      if (i >= 0 && j >= 0 && j < ids.length) [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
     if (action === 'alt') { const p = c.photos.find(p => p.id === body.id); if (p) p.alt = body.alt; }
     if (action === 'texts') Object.assign(c.texts, body.texts);
     return { content: c };
@@ -191,7 +195,75 @@
     };
   }
 
+  /* ---- volgorde van de slider en "Recent werk" op de homepage ---- */
+
+  const ORDER = [
+    ['hero', 'Slider bovenaan', 'Op een computer staan er 3 naast elkaar. Het mooist zijn 3, 6 of 9 foto\'s.',
+      'Nog geen foto\'s gekozen. De site toont dan je eerste 6 foto\'s. Vink bij een foto hieronder "Slider" aan.', 'Uit de slider halen'],
+    ['recent', 'Recent werk', 'Volgorde op de site: links boven, rechts boven, links onder, rechts onder.',
+      'Nog niets gekozen. Je nieuwste foto\'s staan er dan vanzelf.', 'Uit Recent werk halen'],
+  ];
+
+  function renderOrder() {
+    $('#order').replaceChildren(...ORDER.map(([list, title, hint, none, out]) => {
+      const photos = content[list].map(id => content.photos.find(p => p.id === id)).filter(Boolean);
+      const wrap = document.createElement('div');
+      wrap.className = 'olist';
+      wrap.dataset.list = list;
+      const h = document.createElement('h2');
+      h.textContent = title;
+      const n = document.createElement('small');
+      n.textContent = `${photos.length} van ${LIMITS[list]}`;
+      h.append(n);
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = photos.length ? hint : none;
+      wrap.append(h, note);
+      if (photos.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'strip';
+        ul.setAttribute('aria-label', title);
+        photos.forEach((p, i) => ul.append(slot(list, p, i, photos.length, out)));
+        wrap.append(ul);
+      }
+      return wrap;
+    }));
+  }
+
+  function slot(list, p, i, n, out) {
+    const li = $('#slot-tpl').content.firstElementChild.cloneNode(true);
+    li.dataset.id = p.id;
+    const img = $('img', li);
+    img.src = p.thumb || p.src;
+    img.alt = p.alt || '';
+    $('b', li).textContent = i + 1;
+    const prev = $('.prev', li), next = $('.next', li), x = $('.x', li);
+    prev.disabled = i === 0;
+    next.disabled = i === n - 1;
+    x.setAttribute('aria-label', out);
+    x.title = out;
+    prev.addEventListener('click', () => reorder(li, list, p.id, -1));
+    next.addEventListener('click', () => reorder(li, list, p.id, 1));
+    x.addEventListener('click', () => reorder(li, list, p.id, 0));
+    return li;
+  }
+
+  async function reorder(li, list, id, dir) {
+    li.classList.add('busy');
+    const r = await run(() => (dir ? call('order', { list, id, dir }) : call('flag', { id, list, on: false })));
+    li.classList.remove('busy');
+    if (!r) return;
+    content = r.content;
+    renderChips();
+    renderPhotos();
+    if (!dir) { toast(list === 'hero' ? 'Uit de slider gehaald.' : 'Uit Recent werk gehaald.'); return; }
+    const moved = $(`#order [data-list="${list}"] .slot[data-id="${id}"]`);
+    const btn = moved && $(dir < 0 ? '.prev' : '.next', moved);
+    (btn && !btn.disabled ? btn : moved && $(dir < 0 ? '.next' : '.prev', moved))?.focus();
+  }
+
   function renderPhotos() {
+    renderOrder();
     const solo = cat === 'veerle';
     const list = content.photos.filter(p => p.cat === cat);
     const title = cats.find(c => c.slug === cat)?.title || '';

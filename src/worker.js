@@ -335,6 +335,19 @@ async function admin(req, env, action, who) {
     return json({ content, error });
   }
 
+  if (action === 'order') {
+    // Volgorde binnen de slider of "Recent werk": wissel een foto met zijn buur
+    const list = data.list;
+    if (!(list in LIMITS)) return json({ error: 'Onbekende lijst' }, 400);
+    const dir = data.dir === -1 ? -1 : 1;
+    const { content } = await update(env, c => {
+      const ids = c[list], i = ids.indexOf(data.id), j = i + dir;
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    });
+    return json({ content });
+  }
+
   if (action === 'alt') {
     const { content } = await update(env, c => {
       const p = c.photos.find(p => p.id === data.id);
