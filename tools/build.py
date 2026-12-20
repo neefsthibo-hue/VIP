@@ -15,7 +15,7 @@ IG = 'https://www.instagram.com/veerle.illegems'
 SITE = 'https://veerleillegems.be'
 AREA = ['Hoevenen', 'Stabroek', 'Kapellen', 'Ekeren', 'Brasschaat', 'Antwerpen']
 
-SEO = {  # titel in Google per categorie
+SEO = {  # titel in Google voor de vijf eerste categorieën (nieuwe krijgen "<naam> · fotografie in Hoevenen & omgeving")
     'liefde': 'Huwelijksfotograaf Hoevenen & Antwerpen',
     'mensen': 'Portretfotograaf Hoevenen & Antwerpen',
     'dieren': 'Huisdierenfotograaf Hoevenen & Antwerpen',
@@ -24,6 +24,7 @@ SEO = {  # titel in Google per categorie
 }
 
 CATS = [
+    # Startcategorieën; Veerle voegt er zelf toe in /beheer (opgeslagen in content.json in R2).
     # slug, titel, onderschrift, foto's (bestand, beschrijving) — de eerste foto is de omslag
     ('liefde', 'Liefde', 'Huwelijk & koppels', [
         ('trouwwagen', 'Voeten van de bruid uit het raam van een witte trouwwagen'),
@@ -201,7 +202,7 @@ def top(solid=False, current=''):
 </header>
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
   <button class="close" aria-label="Menu sluiten">{ICON_X}</button>
-  <nav>{nav}</nav>
+  <nav data-slot="menu">{nav}</nav>
   <div class="sub"><a href="{IG}">Instagram</a><a href="#" data-fb>Facebook</a><span class="note">Hoevenen &amp; omgeving</span></div>
 </div>
 '''
@@ -245,7 +246,7 @@ def contact_block(prefix, heading=True):
         <label for="{prefix}-mail">E-mail<input id="{prefix}-mail" name="email" type="email" autocomplete="email" required></label>
       </div>
       <div class="two">
-        <label for="{prefix}-soort">Soort shoot<select id="{prefix}-soort" name="soort">{opts}</select></label>
+        <label for="{prefix}-soort">Soort shoot<select id="{prefix}-soort" name="soort" data-slot="soort">{opts}</select></label>
         <label for="{prefix}-datum">Gewenste datum<input id="{prefix}-datum" name="datum" type="text" placeholder="optioneel"></label>
       </div>
       <label for="{prefix}-bericht">Jouw verhaal<textarea id="{prefix}-bericht" name="bericht" rows="3" required></textarea></label>
@@ -344,23 +345,23 @@ def home():
             + end(form=True))
 
 
-def cat_page(slug, title, sub, photos):
-    catnav = ''.join(f'<a href="{s}.html"{" aria-current=\"page\"" if s == slug else ""}>{t}</a>' for s, t, _, _ in CATS)
-    return (head(f'{SEO[slug]} · Veerle Illegems',
-                 f'{title} ({sub.lower()}): {CAT_TEXTS[slug]} Veerle Illegems, fotografe in Hoevenen en omgeving.',
-                 f'Portfoliopagina van een fotografe met de categorie {title}: een fotogalerij die je kunt vergroten, links naar de andere categorieën en een knop om contact op te nemen. Donkere kop en ivoorkleurige achtergrond.',
-                 f'/{slug}')
-            + top(solid=True, current=f'{slug}.html')
+def cat_template():
+    """Sjabloon voor elke categoriepagina. De Worker vult %%SLUG%%, %%TITLE%%, ... in per categorie,
+    zodat een categorie die Veerle zelf toevoegt meteen een eigen pagina heeft."""
+    return (head('%%SEO%% · Veerle Illegems', '%%DESC%%',
+                 'Portfoliopagina van een fotografe met de categorie %%TITLE%%: een fotogalerij die je kunt vergroten, links naar de andere categorieën en een knop om contact op te nemen. Donkere kop en ivoorkleurige achtergrond.',
+                 '/%%SLUG%%')
+            + top(solid=True)
             + f'''
 <section class="pagehead">
-  <span class="label">Portfolio · {escape(sub)}</span>
-  <h1>{title}</h1>
-  <p data-text="cat_{slug}">{escape(TEXTS[f"cat_{slug}"])}</p>
-  <p class="price" data-section="prijs_{slug}"><span class="label">Prijs</span><span data-text="prijs_{slug}"></span></p>
+  <span class="label">%%LABEL%%</span>
+  <h1>%%TITLE%%</h1>
+  <p data-text="cat_%%SLUG%%"></p>
+  <p class="price" data-section="prijs_%%SLUG%%"><span class="label">Prijs</span><span data-text="prijs_%%SLUG%%"></span></p>
 </section>
-<nav class="catnav" aria-label="Categorieën">{catnav}</nav>
+<nav class="catnav" aria-label="Categorieën" data-slot="catnav"></nav>
 <section>
-  <div class="gallery" data-slot="gallery" data-cat="{slug}">{gallery_html(photos)}</div>
+  <div class="gallery" data-slot="gallery" data-cat="%%SLUG%%"></div>
 </section>
 
 <section class="dark cta">
@@ -478,12 +479,6 @@ def notfound_page():
     return re.sub(r'(href|src)="(?!https?:|#|/|mailto:|tel:)([^"]+)"', r'\1="/\2"', html)
 
 
-def sitemap():
-    paths = ['/'] + [f'/{c[0]}' for c in CATS] + ['/over-mij', '/contact', '/privacy']
-    urls = ''.join(f'  <url><loc>{SITE}{p}</loc></url>\n' for p in paths)
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
-
-
 ROBOTS = f"""User-agent: *
 Disallow: /beheer
 Disallow: /api/
@@ -503,17 +498,18 @@ def seed():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'index.html').write_text(home(), encoding='utf-8')
-    for c in CATS:
-        (OUT / f'{c[0]}.html').write_text(cat_page(*c), encoding='utf-8')
+    (OUT / 'categorie.html').write_text(cat_template(), encoding='utf-8')
+    # Losse categoriepagina's en de vaste sitemap bestaan niet meer: de Worker maakt ze uit de inhoud
+    for old in [*(f'{c[0]}.html' for c in CATS), 'sitemap.xml']:
+        (OUT / old).unlink(missing_ok=True)
     (OUT / 'over-mij.html').write_text(about_page(), encoding='utf-8')
     (OUT / 'contact.html').write_text(contact_page(), encoding='utf-8')
     (OUT / 'privacy.html').write_text(privacy_page(), encoding='utf-8')
     (OUT / '404.html').write_text(notfound_page(), encoding='utf-8')
-    (OUT / 'sitemap.xml').write_text(sitemap(), encoding='utf-8')
     (OUT / 'robots.txt').write_text(ROBOTS, encoding='utf-8')
     (ROOT / 'src').mkdir(exist_ok=True)
     (ROOT / 'src' / 'seed.json').write_text(json.dumps(seed(), ensure_ascii=False, indent=1), encoding='utf-8')
-    meta = {'cats': [{'slug': s, 'title': t, 'sub': sub} for s, t, sub, _ in CATS]}
+    meta = {'cats': [{'slug': s, 'title': t, 'sub': sub, 'seo': SEO[s]} for s, t, sub, _ in CATS]}
     (ROOT / 'src' / 'cats.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
     print('ok:', sorted(p.name for p in OUT.glob('*.html')))
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Beheer · Veerle Illegems Photography</title>
-<meta name="claude:search" content="Beheerpagina van een fotografenwebsite op de gsm: foto's per categorie opladen, verschuiven, verwijderen en als slider- of recente foto aanduiden, teksten aanpassen en instellingen zoals e-mailadres en Facebooklink.">
+<meta name="claude:search" content="Beheerpagina van een fotografenwebsite op de gsm: foto's per categorie opladen, verschuiven, verwijderen, naar een andere categorie verplaatsen en als slider- of recente foto aanduiden, categorieën toevoegen en aanpassen, teksten aanpassen en instellingen zoals e-mailadres en Facebooklink.">
 <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="beheer.css">
@@ -35,6 +35,21 @@
   <section id="p-fotos" role="tabpanel" aria-labelledby="tab-fotos" hidden>
     <div class="order" id="order" role="group" aria-label="Volgorde op de homepage"></div>
     <div class="chips" id="chips" role="radiogroup" aria-label="Categorie"></div>
+    <div class="catbar"><button type="button" class="pill" id="catman-open" aria-expanded="false" aria-controls="catman">Categorieën toevoegen of aanpassen</button></div>
+    <section class="catman" id="catman" hidden aria-labelledby="catman-h">
+      <div class="catman-head"><h2 id="catman-h">Categorieën</h2><button type="button" class="btn small ghost" id="catman-close">Klaar</button></div>
+      <p class="note">Deze volgorde zie je ook in het menu en op de draaiknop van de homepage. Een categorie verwijderen kan pas als er geen foto's meer in staan.</p>
+      <ul class="catlist" id="catlist"></ul>
+      <form class="catadd" id="catadd" novalidate>
+        <h3>Nieuwe categorie</h3>
+        <div class="two">
+          <label class="field small" for="catadd-title"><span>Naam</span><input id="catadd-title" name="title" maxlength="24" placeholder="Bv. Gezin" autocomplete="off"></label>
+          <label class="field small" for="catadd-sub"><span>Onderschrift (mag leeg)</span><input id="catadd-sub" name="sub" maxlength="40" placeholder="Bv. Familieshoots" autocomplete="off"></label>
+        </div>
+        <button class="btn" type="submit" id="catadd-btn">Toevoegen</button>
+        <p class="note" id="catadd-note" hidden></p>
+      </form>
+    </section>
     <p class="hint" id="cat-hint"></p>
     <div class="uploader">
       <label class="btn upload" for="files">
@@ -83,8 +98,29 @@
         <label class="tog"><input type="checkbox" data-flag="hero"><span>Slider</span></label>
         <label class="tog"><input type="checkbox" data-flag="recent"><span>Recent werk</span></label>
       </div>
+      <label class="mv"><span>Categorie</span><select></select></label>
       <label class="alt"><span>Beschrijving</span><input type="text" maxlength="200" placeholder="Bv. bruid met boeket"></label>
       <div class="confirm" hidden><span>Deze foto verwijderen?</span><button type="button" class="pill danger yes">Ja, verwijder</button><button type="button" class="pill no">Nee</button></div>
+    </div>
+  </li>
+</template>
+
+<template id="crow-tpl">
+  <li class="crow">
+    <span class="cn"></span>
+    <div class="cf">
+      <div class="two">
+        <label class="field small"><span>Naam</span><input name="title" maxlength="24" autocomplete="off"></label>
+        <label class="field small"><span>Onderschrift</span><input name="sub" maxlength="40" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <button type="button" class="icon up" aria-label="Hoger in de lijst"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 10l5-5 5 5"/></svg></button>
+        <button type="button" class="icon down" aria-label="Lager in de lijst"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6l5 5 5-5"/></svg></button>
+        <button type="button" class="pill save" hidden>Bewaren</button>
+        <span class="count"></span>
+        <button type="button" class="link del">Verwijderen</button>
+      </div>
+      <div class="confirm" hidden><span></span><button type="button" class="pill danger yes">Ja, verwijder</button><button type="button" class="pill no">Nee</button></div>
     </div>
   </li>
 </template>

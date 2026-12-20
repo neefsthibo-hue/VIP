@@ -109,3 +109,24 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .toast.show{opacity:1;transform:none}
 .toast.bad{background:var(--red)}
 body:has(.savebar:not([hidden])) .toast{bottom:86px}
+
+.catbar{margin:10px 0 0}
+.catman{margin:14px 0 6px;padding:14px;background:#fff;border:1px solid var(--line);transition:opacity .2s}
+.catman.busy{opacity:.55;pointer-events:none}
+.catman-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.catman h2,.catadd h3{font:400 19px/1.2 var(--serif);margin:0}
+.catman .note{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.catlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.crow{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.crow .cn{font:400 20px/1 var(--serif);color:var(--muted);padding-top:24px}
+.cf{display:flex;flex-direction:column;gap:10px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.field.small{gap:4px}
+.field.small>span{font-size:11px}
+.field.small input{padding:10px;font-size:16px}
+.cf .count{font-size:12px;color:var(--muted);margin-left:auto}
+.catadd{display:flex;flex-direction:column;gap:12px;margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
+.catadd .btn{align-self:flex-start}
+.catadd .note{margin:0}
+.mv{display:flex;flex-direction:column;gap:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mv select{border:1px solid var(--line);background:#fff;border-radius:2px;padding:6px 8px;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);min-height:36px;max-width:100%}

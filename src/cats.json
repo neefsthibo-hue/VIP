@@ -3,27 +3,32 @@
   {
    "slug": "liefde",
    "title": "Liefde",
-   "sub": "Huwelijk & koppels"
+   "sub": "Huwelijk & koppels",
+   "seo": "Huwelijksfotograaf Hoevenen & Antwerpen"
   },
   {
    "slug": "mensen",
    "title": "Mensen",
-   "sub": "Portret"
+   "sub": "Portret",
+   "seo": "Portretfotograaf Hoevenen & Antwerpen"
   },
   {
    "slug": "dieren",
    "title": "Dieren",
-   "sub": "Dierenvriend"
+   "sub": "Dierenvriend",
+   "seo": "Huisdierenfotograaf Hoevenen & Antwerpen"
   },
   {
    "slug": "events",
    "title": "Events",
-   "sub": "Podium & feest"
+   "sub": "Podium & feest",
+   "seo": "Eventfotograaf Hoevenen & Antwerpen"
   },
   {
    "slug": "kunst",
    "title": "Kunst",
-   "sub": "Art · fotografie"
+   "sub": "Art · fotografie",
+   "seo": "Fine art & conceptuele fotografie"
   }
  ]
 }

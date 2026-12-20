@@ -142,7 +142,9 @@ Heb je vóór deze versie al teksten bewaard in /beheer, dan blijven die staan. 
 
 **Foto's**
 
-- Kies bovenaan een categorie: Liefde, Mensen, Dieren, Events, Kunst of *Foto van jezelf*.
+- Kies bovenaan een categorie, of *Foto van jezelf* voor bij Over mij.
+- **Categorieën toevoegen of aanpassen** (knop onder de categorieën): een nieuwe categorie toevoegen (naam + onderschrift), een naam wijzigen, de volgorde veranderen met de pijltjes of een lege categorie verwijderen. Een nieuwe categorie krijgt meteen een eigen pagina en verschijnt in het menu, op de draaiknop en in het contactformulier. Maximaal 8.
+- **Categorie** bij een foto: kies een andere categorie om de foto te verplaatsen. Hij komt daar achteraan.
 - Kies **Foto's toevoegen**. Je mag er meerdere tegelijk kiezen. Ze worden automatisch verkleind.
 - De **eerste 3 foto's** van een categorie verschijnen bij "Draai aan de knop" op de homepage; de eerste (de omslag) staat in het midden. Met **‹ ›** schuif je een foto één plaats op. **Vooraan zetten** maakt er meteen de omslag van.
 - **Slider**: de grote foto's bovenaan de homepage. Je kiest er maximaal 9. Het mooist is 3, 6 of 9, want op een computer staan er 3 naast elkaar.
@@ -152,7 +154,7 @@ Heb je vóór deze versie al teksten bewaard in /beheer, dan blijven die staan. 
 - **Verwijderen** vraagt eerst of je het zeker bent.
 - De 6 nieuwste foto's verschijnen vanzelf in het blokje "Volg mee op Instagram".
 
-**Teksten:** pas aan wat je wil en kies **Bewaren**. Wil je een nieuwe alinea, laat dan een lege regel. Vervang alles wat nog tussen [haakjes] staat. Laat je de review leeg, dan verdwijnt dat blok van de site.
+**Teksten:** pas aan wat je wil en kies **Bewaren**. Een nieuwe categorie krijgt hier ook een eigen tekst en prijsveld. Wil je een nieuwe alinea, laat dan een lege regel. Vervang alles wat nog tussen [haakjes] staat. Laat je de review leeg, dan verdwijnt dat blok van de site.
 
 **Prijzen (bij Teksten):** per categorie kun je een prijsindicatie invullen, bv. "Vanaf € 150 · 1 uur shoot · 15 bewerkte foto's". Leeg = niet tonen.
 
@@ -170,10 +172,12 @@ Alles wat je bewaart, staat meteen online. Herlaad de site als je het niet direc
 |---|---|
 | `src/worker.js` | Serveert en vult de pagina's in, de foto's en de beheer-API, en controleert de login |
 | `public/` | Website (HTML, CSS, JS, vaste afbeeldingen) en `public/beheer/` (beheerpagina) |
+| `public/categorie.html` | Sjabloon voor elke categoriepagina; de Worker vult `%%SLUG%%`, `%%TITLE%%`, ... in. Op zich geen pagina (geeft 404) |
 | `src/seed.json` | Startinhoud, zolang er nog niets bewaard is |
 | `tools/build.py` | Maakt de HTML-pagina's en `seed.json` opnieuw aan (`npm run build`, vraagt Python 3) |
 
 - **Back-up van de inhoud:**
   `npx wrangler r2 object get veerle-fotos/content.json --file backup.json --remote`
 - **Opmaak of pagina's aanpassen:** pas `tools/build.py` of `public/css/style.css` aan en voer `npm run deploy` uit. Wat Veerle in de beheerpagina invulde, blijft bewaard: dat staat in R2, niet in de bestanden.
-- **Nieuwe categorie:** voeg ze toe in `tools/build.py` (lijst `CATS`), voer `npm run build` uit en daarna `npm run deploy`.
+- **Categorieën:** Veerle beheert ze zelf in /beheer; ze staan in `content.json` (veld `cats`). De lijst `CATS` in `tools/build.py` is enkel de start, zolang er nog niets bewaard is. Menu, draaiknop, lijst op de categoriepagina's, keuzelijst in het contactformulier en `sitemap.xml` maakt de Worker uit die inhoud. Oude adressen als `/liefde.html` sturen door naar `/liefde`.
+- **Lokaal testen met het domein in `wrangler.jsonc`:** start met `npx wrangler dev --local-upstream 127.0.0.1:8787`, anders werkt `DEV=1` niet (de Worker ziet dan het echte domein).

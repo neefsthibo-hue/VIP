@@ -28,7 +28,7 @@
 </header>
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
   <button class="close" aria-label="Menu sluiten"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l18 18M20 2L2 20"/></svg></button>
-  <nav><a href="index.html">Home</a><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a><a href="over-mij.html">Over mij</a><a href="contact.html" aria-current="page">Contact</a></nav>
+  <nav data-slot="menu"><a href="index.html">Home</a><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a><a href="over-mij.html">Over mij</a><a href="contact.html" aria-current="page">Contact</a></nav>
   <div class="sub"><a href="https://www.instagram.com/veerle.illegems">Instagram</a><a href="#" data-fb>Facebook</a><span class="note">Hoevenen &amp; omgeving</span></div>
 </div>
 
@@ -58,7 +58,7 @@
         <label for="c-mail">E-mail<input id="c-mail" name="email" type="email" autocomplete="email" required></label>
       </div>
       <div class="two">
-        <label for="c-soort">Soort shoot<select id="c-soort" name="soort"><option>Liefde</option><option>Mensen</option><option>Dieren</option><option>Events</option><option>Kunst</option><option>Cadeaubon</option><option>Iets anders</option></select></label>
+        <label for="c-soort">Soort shoot<select id="c-soort" name="soort" data-slot="soort"><option>Liefde</option><option>Mensen</option><option>Dieren</option><option>Events</option><option>Kunst</option><option>Cadeaubon</option><option>Iets anders</option></select></label>
         <label for="c-datum">Gewenste datum<input id="c-datum" name="datum" type="text" placeholder="optioneel"></label>
       </div>
       <label for="c-bericht">Jouw verhaal<textarea id="c-bericht" name="bericht" rows="3" required></textarea></label>
