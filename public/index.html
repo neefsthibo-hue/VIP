@@ -31,7 +31,7 @@
 </header>
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
   <button class="close" aria-label="Menu sluiten"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l18 18M20 2L2 20"/></svg></button>
-  <nav><a href="index.html">Home</a><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a><a href="over-mij.html">Over mij</a><a href="contact.html">Contact</a></nav>
+  <nav data-slot="menu"><a href="index.html">Home</a><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a><a href="over-mij.html">Over mij</a><a href="contact.html">Contact</a></nav>
   <div class="sub"><a href="https://www.instagram.com/veerle.illegems">Instagram</a><a href="#" data-fb>Facebook</a><span class="note">Hoevenen &amp; omgeving</span></div>
 </div>
   <div class="slides" data-slot="hero" aria-label="Uitgelichte foto's"><img src="img/portret-zwartwit.jpg" alt="Zwart-witportret van een vrouw in een donkere studio" width="400" height="533"><img src="img/bruid-boeket.jpg" alt="Bruid met een boeket droogbloemen" width="400" height="533"><img src="img/herder.jpg" alt="Herder in close-up" width="400" height="533"><img src="img/rozen.jpg" alt="Portret met rode rozen" width="400" height="533"><img src="img/border-collie.jpg" alt="Border collie in zwart-wit" width="400" height="533"><img src="img/wolk.jpg" alt="Vrouw met een wolk voor het gezicht" width="400" height="533"></div>
@@ -114,7 +114,7 @@
         <label for="h-mail">E-mail<input id="h-mail" name="email" type="email" autocomplete="email" required></label>
       </div>
       <div class="two">
-        <label for="h-soort">Soort shoot<select id="h-soort" name="soort"><option>Liefde</option><option>Mensen</option><option>Dieren</option><option>Events</option><option>Kunst</option><option>Cadeaubon</option><option>Iets anders</option></select></label>
+        <label for="h-soort">Soort shoot<select id="h-soort" name="soort" data-slot="soort"><option>Liefde</option><option>Mensen</option><option>Dieren</option><option>Events</option><option>Kunst</option><option>Cadeaubon</option><option>Iets anders</option></select></label>
         <label for="h-datum">Gewenste datum<input id="h-datum" name="datum" type="text" placeholder="optioneel"></label>
       </div>
       <label for="h-bericht">Jouw verhaal<textarea id="h-bericht" name="bericht" rows="3" required></textarea></label>

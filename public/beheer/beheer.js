@@ -86,6 +86,13 @@
     return data;
   }
 
+  /** Nieuwe inhoud van de server; de categorieën zitten erin, want Veerle kan ze zelf aanpassen. */
+  function setContent(c) {
+    content = c;
+    if (Array.isArray(c.cats) && c.cats.length) cats = c.cats;
+    if (cat !== 'veerle' && !cats.some(k => k.slug === cat)) cat = cats[0].slug;
+  }
+
   async function run(fn) {
     try {
       return await fn();
@@ -253,7 +260,7 @@
     const r = await run(() => (dir ? call('order', { list, id, dir }) : call('flag', { id, list, on: false })));
     li.classList.remove('busy');
     if (!r) return;
-    content = r.content;
+    setContent(r.content);
     renderChips();
     renderPhotos();
     if (!dir) { toast(list === 'hero' ? 'Uit de slider gehaald.' : 'Uit Recent werk gehaald.'); return; }
@@ -281,6 +288,7 @@
     for (const t of tips) { const s = document.createElement('small'); s.textContent = t; counts.append(s); }
     $('#empty').hidden = list.length > 0;
     $('#cards').replaceChildren(...list.map((p, i) => card(p, i, list.length, solo)));
+    renderCatman(); // aantallen per categorie blijven zo kloppen
   }
 
   function card(p, i, n, solo) {
@@ -295,8 +303,16 @@
     if (!solo && i === 0) { const em = document.createElement('em'); em.textContent = 'omslag'; pos.append(em); }
 
     const prev = $('.prev', li), next = $('.next', li), first = $('.first', li);
-    if (solo) { $('.move', li).remove(); $('.flags', li).remove(); $('.alt', li).remove(); }
+    if (solo) { $('.move', li).remove(); $('.flags', li).remove(); $('.alt', li).remove(); $('.mv', li).remove(); }
     else {
+      const sel = $('.mv select', li);
+      sel.id = `mv-${p.id}`;
+      $('.mv', li).htmlFor = sel.id;
+      for (const k of cats) sel.add(new Option(k.title, k.slug, false, k.slug === p.cat));
+      sel.addEventListener('change', () => {
+        const to = cats.find(k => k.slug === sel.value);
+        act(li, 'photo_cat', { id: p.id, cat: sel.value }, `Verplaatst naar ${to ? to.title : 'de andere categorie'}.`);
+      });
       prev.disabled = i === 0;
       next.disabled = i === n - 1;
       first.disabled = i === 0;
@@ -314,7 +330,7 @@
     alt.value = p.alt || '';
     alt.addEventListener('change', async () => {
       const r = await run(() => call('alt', { id: p.id, alt: alt.value.trim() }));
-      if (r) { content = r.content; toast('Beschrijving bewaard.'); }
+      if (r) { setContent(r.content); toast('Beschrijving bewaard.'); }
     });
     alt.addEventListener('keydown', e => { if (e.key === 'Enter') alt.blur(); });
 
@@ -330,13 +346,122 @@
     const r = await run(() => call(action, body));
     li.classList.remove('busy');
     if (!r) { renderPhotos(); return; }
-    content = r.content;
+    setContent(r.content);
     renderChips();
     renderPhotos();
     if (r.error) toast(r.error, true);
     else if (done) toast(done);
     if (action === 'move') $(`.card[data-id="${body.id}"] ${body.dir === -1 ? '.prev' : body.dir === 1 ? '.next' : '.pos'}`)?.focus?.();
   }
+
+  /* ---- categorieën toevoegen, hernoemen, verschuiven en verwijderen ---- */
+
+  const MAX_CATS = 8;
+
+  function openCatman(open) {
+    $('#catman').hidden = !open;
+    $('#catman-open').setAttribute('aria-expanded', String(open));
+    if (open) { renderCatman(); $('#catman-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else $('#catman-open').focus();
+  }
+  $('#catman-open').addEventListener('click', () => openCatman($('#catman').hidden));
+  $('#catman-close').addEventListener('click', () => openCatman(false));
+
+  function renderCatman() {
+    if ($('#catman').hidden) return;
+    $('#catlist').replaceChildren(...cats.map((k, i) => crow(k, i)));
+    const full = cats.length >= MAX_CATS;
+    $('#catadd-btn').disabled = full;
+    for (const el of $$('#catadd input')) el.disabled = full;
+    const note = $('#catadd-note');
+    note.hidden = !full;
+    note.textContent = full ? `Je hebt het maximum van ${MAX_CATS} categorieën bereikt. Verwijder er eerst een.` : '';
+  }
+
+  function crow(k, i) {
+    const li = $('#crow-tpl').content.firstElementChild.cloneNode(true);
+    li.dataset.slug = k.slug;
+    $('.cn', li).textContent = i + 1;
+    const title = $('[name=title]', li), sub = $('[name=sub]', li), save = $('.save', li);
+    title.id = `ct-${k.slug}`; title.closest('label').htmlFor = title.id;
+    sub.id = `cs-${k.slug}`; sub.closest('label').htmlFor = sub.id;
+    title.value = k.title;
+    sub.value = k.sub || '';
+    const changed = () => { save.hidden = title.value.trim() === k.title && sub.value.trim() === (k.sub || ''); };
+    title.addEventListener('input', changed);
+    sub.addEventListener('input', changed);
+    const doSave = async () => {
+      if (save.hidden) return;
+      if (!title.value.trim()) { toast('Geef de categorie een naam.', true); title.focus(); return; }
+      const r = await catAct('cat_edit', { slug: k.slug, title: title.value, sub: sub.value }, 'Categorie bewaard.');
+      if (r && !r.error) $(`#ct-${k.slug}`)?.focus();
+    };
+    save.addEventListener('click', doSave);
+    for (const el of [title, sub]) el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+
+    const up = $('.up', li), down = $('.down', li);
+    up.disabled = i === 0;
+    down.disabled = i === cats.length - 1;
+    const move = async dir => {
+      const r = await catAct('cat_move', { slug: k.slug, dir });
+      const row = r && $(`.crow[data-slug="${k.slug}"]`);
+      const btn = row && $(dir < 0 ? '.up' : '.down', row);
+      (btn && !btn.disabled ? btn : row && $(dir < 0 ? '.down' : '.up', row))?.focus();
+    };
+    up.addEventListener('click', () => move(-1));
+    down.addEventListener('click', () => move(1));
+
+    const inCat = () => content.photos.filter(p => p.cat === k.slug).length;
+    const n0 = inCat();
+    $('.count', li).textContent = n0 === 1 ? '1 foto' : `${n0} foto's`;
+    const del = $('.del', li), confirm = $('.confirm', li);
+    del.addEventListener('click', () => {
+      const n = inCat();
+      if (n) { toast(`Er staan nog ${n === 1 ? '1 foto' : `${n} foto's`} in ${k.title}. Verplaats of verwijder die eerst.`, true); return; }
+      if (cats.length <= 1) { toast('Je hebt minstens één categorie nodig.', true); return; }
+      $('span', confirm).textContent = `Categorie "${k.title}" verwijderen? De tekst en prijs van deze categorie verdwijnen ook.`;
+      confirm.hidden = false;
+      $('.no', confirm).focus();
+    });
+    $('.no', confirm).addEventListener('click', () => { confirm.hidden = true; del.focus(); });
+    $('.yes', confirm).addEventListener('click', async () => {
+      const r = await catAct('cat_delete', { slug: k.slug }, `Categorie "${k.title}" verwijderd.`);
+      if (r && !r.error) ($('#catlist .crow input') || $('#catadd-title')).focus();
+    });
+    return li;
+  }
+
+  async function catAct(action, body, done) {
+    const box = $('#catman');
+    box.classList.add('busy');
+    const r = await run(() => call(action, body));
+    box.classList.remove('busy');
+    if (!r) return null;
+    setContent(r.content);
+    renderChips();
+    renderPhotos();
+    renderForms();
+    if (r.error) toast(r.error, true);
+    else if (done) toast(done);
+    return r;
+  }
+
+  $('#catadd').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = $('#catadd-title'), sub = $('#catadd-sub');
+    if (!title.value.trim()) { toast('Geef de nieuwe categorie een naam.', true); title.focus(); return; }
+    const name = title.value.trim();
+    const r = await catAct('cat_add', { title: title.value, sub: sub.value });
+    if (!r || r.error) return;
+    title.value = '';
+    sub.value = '';
+    cat = r.slug || cat;
+    renderChips();
+    renderPhotos();
+    openCatman(false);
+    toast(`"${name}" is toegevoegd. Voeg er nu foto's aan toe.`);
+    $(`.chip[data-cat="${cat}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  });
 
   /* ---- opladen: eerst verkleinen in de browser, dan versturen ---- */
 
@@ -402,7 +527,7 @@
       });
       if (!r) { if (!$('#expired').hidden) break; continue; }
       ok++;
-      content = r.content;
+      setContent(r.content);
       if (cat === target) renderPhotos();
       renderChips();
     }
@@ -434,6 +559,8 @@
   }
 
   function renderForms() {
+    const typed = {};
+    if (dirty) for (const el of $$('#f-teksten [name], #f-instellingen [name]')) typed[el.name] = el.value;
     const ft = $('#f-teksten');
     ft.replaceChildren(...TEXTS(cats).map(([key, label, rows, help]) => {
       if (key === 'h') { const h = document.createElement('h3'); h.textContent = label; return h; }
@@ -444,6 +571,7 @@
       if (key === 'h') { const h = document.createElement('h3'); h.textContent = label; return h; }
       return field(key, label, { type, help });
     }));
+    for (const [k, v] of Object.entries(typed)) { const el = document.getElementById(`f-${k}`); if (el) el.value = v; }
   }
 
   for (const [id, name] of [['#f-teksten', 'teksten'], ['#f-instellingen', 'instellingen']]) {
@@ -497,7 +625,7 @@
     btn.disabled = false;
     $('#save-state').textContent = 'Niet-bewaarde wijzigingen';
     if (!r) return;
-    content = r.content;
+    setContent(r.content);
     dirty = null;
     updateSavebar();
     toast('Bewaard. Je ziet het meteen op de site.');

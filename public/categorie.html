@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Huisdierenfotograaf Hoevenen &amp; Antwerpen · Veerle Illegems</title>
-<meta name="claude:search" content="Portfoliopagina van een fotografe met de categorie Dieren: een fotogalerij die je kunt vergroten, links naar de andere categorieën en een knop om contact op te nemen. Donkere kop en ivoorkleurige achtergrond.">
-<meta name="description" content="Dieren (dierenvriend): Je hond, kat of paard hoort er gewoon bij. Ik neem de tijd, zodat ook je dier zich op zijn gemak voelt. Veerle Illegems, fotografe in Hoevenen en omgeving.">
-<link rel="canonical" href="https://veerleillegems.be/dieren">
+<title>%%SEO%% · Veerle Illegems</title>
+<meta name="claude:search" content="Portfoliopagina van een fotografe met de categorie %%TITLE%%: een fotogalerij die je kunt vergroten, links naar de andere categorieën en een knop om contact op te nemen. Donkere kop en ivoorkleurige achtergrond.">
+<meta name="description" content="%%DESC%%">
+<link rel="canonical" href="https://veerleillegems.be/%%SLUG%%">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_BE">
-<meta property="og:url" content="https://veerleillegems.be/dieren">
-<meta property="og:title" content="Huisdierenfotograaf Hoevenen &amp; Antwerpen · Veerle Illegems">
-<meta property="og:description" content="Dieren (dierenvriend): Je hond, kat of paard hoort er gewoon bij. Ik neem de tijd, zodat ook je dier zich op zijn gemak voelt. Veerle Illegems, fotografe in Hoevenen en omgeving.">
+<meta property="og:url" content="https://veerleillegems.be/%%SLUG%%">
+<meta property="og:title" content="%%SEO%% · Veerle Illegems">
+<meta property="og:description" content="%%DESC%%">
 <meta property="og:image" content="https://veerleillegems.be/img/portret-zwartwit.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
@@ -28,19 +28,19 @@
 </header>
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
   <button class="close" aria-label="Menu sluiten"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l18 18M20 2L2 20"/></svg></button>
-  <nav><a href="index.html">Home</a><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html" aria-current="page">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a><a href="over-mij.html">Over mij</a><a href="contact.html">Contact</a></nav>
+  <nav data-slot="menu"><a href="index.html">Home</a><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a><a href="over-mij.html">Over mij</a><a href="contact.html">Contact</a></nav>
   <div class="sub"><a href="https://www.instagram.com/veerle.illegems">Instagram</a><a href="#" data-fb>Facebook</a><span class="note">Hoevenen &amp; omgeving</span></div>
 </div>
 
 <section class="pagehead">
-  <span class="label">Portfolio · Dierenvriend</span>
-  <h1>Dieren</h1>
-  <p data-text="cat_dieren">Je hond, kat of paard hoort er gewoon bij. Ik neem de tijd, zodat ook je dier zich op zijn gemak voelt.</p>
-  <p class="price" data-section="prijs_dieren"><span class="label">Prijs</span><span data-text="prijs_dieren"></span></p>
+  <span class="label">%%LABEL%%</span>
+  <h1>%%TITLE%%</h1>
+  <p data-text="cat_%%SLUG%%"></p>
+  <p class="price" data-section="prijs_%%SLUG%%"><span class="label">Prijs</span><span data-text="prijs_%%SLUG%%"></span></p>
 </section>
-<nav class="catnav" aria-label="Categorieën"><a href="liefde.html">Liefde</a><a href="mensen.html">Mensen</a><a href="dieren.html" aria-current="page">Dieren</a><a href="events.html">Events</a><a href="kunst.html">Kunst</a></nav>
+<nav class="catnav" aria-label="Categorieën" data-slot="catnav"></nav>
 <section>
-  <div class="gallery" data-slot="gallery" data-cat="dieren"><button aria-label="Vergroot: Teckel op een bospad in de herfst"><img src="img/teckel.jpg" alt="Teckel op een bospad in de herfst" width="400" height="533" loading="lazy"></button><button aria-label="Vergroot: Herder in close-up"><img src="img/herder.jpg" alt="Herder in close-up" width="400" height="533" loading="lazy"></button><button aria-label="Vergroot: Border collie in zwart-wit"><img src="img/border-collie.jpg" alt="Border collie in zwart-wit" width="400" height="533" loading="lazy"></button><button aria-label="Vergroot: Witte hond in de herfstbladeren"><img src="img/witte-hond.jpg" alt="Witte hond in de herfstbladeren" width="400" height="533" loading="lazy"></button><button aria-label="Vergroot: Chihuahua in zwart-wit"><img src="img/chihuahua.jpg" alt="Chihuahua in zwart-wit" width="400" height="533" loading="lazy"></button></div>
+  <div class="gallery" data-slot="gallery" data-cat="%%SLUG%%"></div>
 </section>
 
 <section class="dark cta">

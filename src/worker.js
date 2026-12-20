@@ -9,9 +9,14 @@
 import SEED from './seed.json';
 import META from './cats.json';
 
-const CATS = META.cats.map(c => c.slug);
+const DEFAULT_CATS = META.cats.map(({ slug, title, sub }) => ({ slug, title, sub }));
+const SEO = Object.fromEntries(META.cats.filter(c => c.seo).map(c => [c.slug, c.seo])); // titel in Google voor de vijf eerste categorieën
 const SPECIAL = ['veerle']; // 'veerle' = haar eigen portret voor "Over mij"
 const TEXT_KEYS = Object.keys(SEED.texts);
+const MAX_CATS = 8;
+// Adressen die al een andere betekenis hebben en dus geen categorie mogen worden
+const RESERVED = new Set(['index', 'home', 'over-mij', 'contact', 'privacy', '404', 'categorie', 'beheer', 'api', 'foto',
+  'css', 'js', 'img', 'fonts', 'sitemap', 'robots', 'veerle', 'cdn-cgi', 'www']);
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const THUMB = 1000; // langste zijde van de kleine versie (zelfde waarde als in public/beheer/beheer.js)
 const LIMITS = { hero: 9, recent: 4 };
@@ -36,12 +41,24 @@ export default {
       if (path.startsWith('/foto/')) return await photo(req, env, ctx, path.slice('/foto/'.length));
       if (path === '/api/content') return json(await load(env));
 
+      const c = await load(env);
+      if (path === '/sitemap.xml') return sitemap(c);
+      // Categoriepagina's komen allemaal uit één sjabloon, zodat Veerle zelf categorieën kan toevoegen
+      const m = /^\/([a-z0-9-]+)(\.html)?\/?$/.exec(path);
+      const cat = m && c.cats.find(k => k.slug === m[1]);
+      if (cat) {
+        if (path !== `/${cat.slug}`) return Response.redirect(new URL(`/${cat.slug}${url.search}`, url).toString(), 301);
+        return await categoryPage(req, env, c, cat);
+      }
+      // Het sjabloon zelf is geen pagina
+      const hidden = path === '/categorie' || path === '/categorie.html';
+
       // Pagina's worden bij elk bezoek ingevuld: vraag ze zonder If-None-Match op,
       // anders krijgt de bezoeker een oude versie (304) terwijl de inhoud veranderd is.
       const page = /(^|\/)[^.\/]*$|\.html$/.test(path);
-      const res = await env.ASSETS.fetch(page ? stripConditional(req) : req);
+      const res = await env.ASSETS.fetch(hidden ? assetRequest(req, '/niet-gevonden') : page ? stripConditional(req) : req);
       if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
-      return render(res, await load(env));
+      return render(res, c, { path });
     } catch (err) {
       console.error(err);
       if (path.startsWith('/api/')) return json({ error: 'Er liep iets mis. Probeer het zo meteen opnieuw.' }, 500);
@@ -60,10 +77,34 @@ function normalize(c) {
     if (Array.isArray(c.hero)) out.hero = c.hero;
     if (Array.isArray(c.recent)) out.recent = c.recent;
   }
+  out.cats = cleanCats(c && c.cats) || structuredClone(DEFAULT_CATS);
   const ids = new Set(out.photos.map(p => p.id));
   out.hero = out.hero.filter(id => ids.has(id));
   out.recent = out.recent.filter(id => ids.has(id));
   return out;
+}
+
+const cleanTitle = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
+const cleanSub = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+
+function cleanCats(list) {
+  if (!Array.isArray(list)) return null;
+  const seen = new Set(), out = [];
+  for (const k of list) {
+    if (!k || typeof k.slug !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(k.slug)) continue;
+    const title = cleanTitle(k.title);
+    if (!title || seen.has(k.slug) || RESERVED.has(k.slug)) continue;
+    seen.add(k.slug);
+    out.push({ slug: k.slug, title, sub: cleanSub(k.sub) });
+  }
+  return out.length ? out.slice(0, MAX_CATS) : null;
+}
+
+/** 'Gezin & kids' → 'gezin-en-kids' */
+function slugify(s) {
+  const base = String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/&/g, ' en ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-+$/, '');
+  return base || 'categorie';
 }
 
 async function load(env) {
@@ -105,7 +146,8 @@ function imgTag(p, { lazy = true, style = '', alt = p.alt, sizes = '100vw', cls 
 function views(c) {
   const byId = new Map(c.photos.map(p => [p.id, p]));
   const inCat = cat => c.photos.filter(p => p.cat === cat);
-  const portfolio = c.photos.filter(p => CATS.includes(p.cat));
+  const slugs = new Set(c.cats.map(k => k.slug));
+  const portfolio = c.photos.filter(p => slugs.has(p.cat));
   const newest = [...portfolio].sort((a, b) => (b.t || 0) - (a.t || 0));
   let hero = c.hero.map(id => byId.get(id)).filter(Boolean);
   if (!hero.length) hero = portfolio.slice(0, 6);
@@ -114,8 +156,10 @@ function views(c) {
   return { inCat, hero, recent, insta: newest.slice(0, 6), portrait: inCat('veerle')[0] };
 }
 
-function render(res, c) {
+function render(res, c, ctx = {}) {
   const v = views(c);
+  const here = ctx.path || '/';
+  const cur = href => (href === here ? ' aria-current="page"' : '');
   const t = c.texts;
   const fb = /^https:\/\/(www\.|m\.)?facebook\.com\//.test(t.facebook || '') ? t.facebook : '';
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email || '') ? t.email : '';
@@ -141,7 +185,13 @@ function render(res, c) {
       element(el) {
         const slot = el.getAttribute('data-slot');
         if (slot === 'hero') el.setInnerContent(v.hero.map(p => imgTag(p, { lazy: false, sizes: '(min-width:900px) 34vw, 100vw' })).join(''), { html: true });
-        if (slot === 'dial') el.setInnerContent(dialHtml(v), { html: true });
+        if (slot === 'dial') el.setInnerContent(dialHtml(c, v), { html: true });
+        if (slot === 'menu') {
+          const links = [['/', 'Home'], ...c.cats.map(k => [`/${k.slug}`, k.title]), ['/over-mij', 'Over mij'], ['/contact', 'Contact']];
+          el.setInnerContent(links.map(([h, t]) => `<a href="${h}"${cur(h)}>${esc(t)}</a>`).join(''), { html: true });
+        }
+        if (slot === 'catnav') el.setInnerContent(c.cats.map(k => `<a href="/${k.slug}"${cur(`/${k.slug}`)}>${esc(k.title)}</a>`).join(''), { html: true });
+        if (slot === 'soort') el.setInnerContent([...c.cats.map(k => k.title), 'Cadeaubon', 'Iets anders'].map(t => `<option>${esc(t)}</option>`).join(''), { html: true });
         if (slot === 'recent') {
           const r = v.recent;
           const col = (list, ratios) => `<div>${list.map((p, i) => p ? imgTag(p, { style: `aspect-ratio:${ratios[i]}`, sizes: '(min-width:900px) 40vw, 50vw' }) : '').join('')}</div>`;
@@ -198,23 +248,55 @@ function render(res, c) {
 }
 
 /** Draaiknop op de homepage: per categorie de eerste drie foto's (midden = omslag). Zelfde opmaak als dial_html() in tools/build.py. */
-function dialHtml(v) {
-  const step = 360 / META.cats.length;
+function dialHtml(c, v) {
+  const step = 360 / c.cats.length;
   const count = n => (n ? `${n} ${n === 1 ? 'beeld' : 'beelden'}` : 'Binnenkort');
-  const labels = META.cats.map(({ slug, title, sub }, i) =>
+  const labels = c.cats.map(({ slug, title, sub }, i) =>
     `<button type="button" class="dl" aria-pressed="${i ? 'false' : 'true'}" data-href="/${slug}" data-sub="${esc(sub)}" ` +
     `data-count="${count(v.inCat(slug).length)}" style="--a:${i * step}deg">${esc(title)}</button>`).join('');
-  const groups = META.cats.map(({ slug, title }, i) => {
+  const groups = c.cats.map(({ slug, title }, i) => {
     const figs = v.inCat(slug).slice(0, 3).map((p, j) =>
       `<figure class="${['c-m', 'c-l', 'c-r'][j]}">${imgTag(p, { sizes: '(min-width:900px) 400px, 56vw' })}</figure>`).join('');
     return `<a class="fg${i ? '' : ' on'}" href="/${slug}" aria-label="Bekijk alles in ${esc(title)}">` +
       `${figs || '<figure class="c-m"><div class="ph">Binnenkort</div></figure>'}</a>`;
   }).join('');
-  const { slug, title, sub } = META.cats[0];
+  const { slug, title, sub } = c.cats[0];
   return `<div class="dial" role="group" aria-label="Kies een soort shoot"><span class="tick" aria-hidden="true"></span>${labels}` +
     `<div class="hub"><i>${esc(title)}</i><small>${count(v.inCat(slug).length)}</small></div></div>` +
     `<div class="flowbox"><div class="stage">${groups}</div>` +
     `<div class="foot"><span class="sub">${esc(sub)}</span><a class="more" href="/${slug}">Alles in ${esc(title)}</a></div></div>`;
+}
+
+/** Categoriepagina: het sjabloon public/categorie.html met de gegevens van deze categorie erin. */
+async function categoryPage(req, env, c, cat) {
+  const res = await env.ASSETS.fetch(assetRequest(req, '/categorie'));
+  if (!res.ok) throw new Error('Sjabloon voor categoriepagina ontbreekt');
+  const intro = String(c.texts[`cat_${cat.slug}`] || '').trim();
+  const sub = cat.sub ? ` (${cat.sub.toLowerCase()})` : '';
+  const fill = {
+    SLUG: cat.slug,
+    TITLE: cat.title,
+    LABEL: cat.sub ? `Portfolio · ${cat.sub}` : 'Portfolio',
+    SEO: SEO[cat.slug] || `${cat.title} · fotografie in Hoevenen & omgeving`,
+    DESC: `${cat.title}${sub}: ${intro ? `${intro} ` : ''}Veerle Illegems, fotografe in Hoevenen en omgeving.`,
+  };
+  const html = (await res.text()).replace(/%%(SLUG|TITLE|LABEL|SEO|DESC)%%/g, (_, k) => esc(fill[k]));
+  return render(new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }), c, { path: `/${cat.slug}` });
+}
+
+function sitemap(c) {
+  const site = 'https://veerleillegems.be';
+  const paths = ['/', ...c.cats.map(k => `/${k.slug}`), '/over-mij', '/contact', '/privacy'];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    paths.map(p => `  <url><loc>${site}${p}</loc></url>\n`).join('') + '</urlset>\n';
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'no-cache' } });
+}
+
+/** Een ander bestand uit /public opvragen, zonder de voorwaarden van de browser (anders kan er een lege 304 terugkomen). */
+function assetRequest(req, path) {
+  const headers = new Headers(req.headers);
+  for (const h of ['if-none-match', 'if-modified-since', 'if-match', 'if-unmodified-since']) headers.delete(h);
+  return new Request(new URL(path, req.url), { method: 'GET', headers, redirect: 'manual' });
 }
 
 /** '0470 12 34 56' → '+32470123456' (voor bel- en WhatsApp-links) */
@@ -254,14 +336,17 @@ async function photo(req, env, ctx, name) {
 /* ------------------------------------------------------------------ beheer-API */
 
 async function admin(req, env, action, who) {
-  if (action === 'me' && req.method === 'GET') return json({ email: who.email, content: await load(env), cats: META.cats });
+  if (action === 'me' && req.method === 'GET') {
+    const content = await load(env);
+    return json({ email: who.email, content, cats: content.cats });
+  }
   if (req.method !== 'POST') return json({ error: 'Methode niet toegestaan' }, 405);
 
   if (action === 'upload') {
     // Verwacht een formulier met 'full' (max. 2400 px) en 'thumb' (max. 1000 px), al verkleind in de browser.
     const url = new URL(req.url);
     const cat = url.searchParams.get('cat');
-    if (![...CATS, ...SPECIAL].includes(cat)) return json({ error: 'Onbekende categorie' }, 400);
+    if (!SPECIAL.includes(cat) && !(await load(env)).cats.some(k => k.slug === cat)) return json({ error: 'Onbekende categorie' }, 400);
     const form = await req.formData().catch(() => null);
     const full = form?.get('full'), thumb = form?.get('thumb');
     if (!(full instanceof File) || !(thumb instanceof File)) return json({ error: 'Geen foto ontvangen' }, 400);
@@ -324,7 +409,7 @@ async function admin(req, env, action, who) {
     if (!(list in LIMITS)) return json({ error: 'Onbekende lijst' }, 400);
     let error = '';
     const { content } = await update(env, c => {
-      if (!c.photos.some(p => p.id === data.id && CATS.includes(p.cat))) return;
+      if (!c.photos.some(p => p.id === data.id && c.cats.some(k => k.slug === p.cat))) return;
       const has = c[list].includes(data.id);
       if (data.on && !has) {
         if (c[list].length >= LIMITS[list]) { error = `Maximaal ${LIMITS[list]} foto's. Haal er eerst een weg.`; return; }
@@ -359,9 +444,86 @@ async function admin(req, env, action, who) {
   if (action === 'texts') {
     const incoming = data.texts || {};
     const { content } = await update(env, c => {
-      for (const k of TEXT_KEYS) if (typeof incoming[k] === 'string') c.texts[k] = incoming[k].slice(0, 5000);
+      const keys = [...TEXT_KEYS.filter(k => !/^(cat|prijs)_/.test(k)), ...c.cats.flatMap(k => [`cat_${k.slug}`, `prijs_${k.slug}`])];
+      for (const k of keys) if (typeof incoming[k] === 'string') c.texts[k] = incoming[k].slice(0, 5000);
     });
     return json({ content });
+  }
+
+  /* ---- categorieën ---- */
+
+  if (action === 'cat_add') {
+    const title = cleanTitle(data.title), sub = cleanSub(data.sub);
+    if (!title) return json({ error: 'Geef de categorie een naam.' }, 400);
+    let error = '', slug = '';
+    const { content } = await update(env, c => {
+      error = '';
+      if (c.cats.length >= MAX_CATS) { error = `Je kunt maximaal ${MAX_CATS} categorieën hebben.`; return; }
+      if (c.cats.some(k => k.title.toLowerCase() === title.toLowerCase())) { error = 'Er bestaat al een categorie met die naam.'; return; }
+      const base = slugify(title);
+      slug = base;
+      for (let n = 2; RESERVED.has(slug) || c.cats.some(k => k.slug === slug); n++) slug = `${base}-${n}`;
+      c.cats.push({ slug, title, sub });
+      c.texts[`cat_${slug}`] ??= '';
+      c.texts[`prijs_${slug}`] ??= '';
+    });
+    return json({ content, error, slug: error ? '' : slug });
+  }
+
+  if (action === 'cat_edit') {
+    const title = cleanTitle(data.title), sub = cleanSub(data.sub);
+    if (!title) return json({ error: 'Geef de categorie een naam.' }, 400);
+    let error = '';
+    const { content } = await update(env, c => {
+      error = '';
+      const k = c.cats.find(k => k.slug === data.slug);
+      if (!k) { error = 'Deze categorie bestaat niet meer.'; return; }
+      if (c.cats.some(o => o !== k && o.title.toLowerCase() === title.toLowerCase())) { error = 'Er bestaat al een categorie met die naam.'; return; }
+      k.title = title;
+      k.sub = sub;
+    });
+    return json({ content, error });
+  }
+
+  if (action === 'cat_move') {
+    const dir = data.dir === -1 ? -1 : 1;
+    const { content } = await update(env, c => {
+      const i = c.cats.findIndex(k => k.slug === data.slug), j = i + dir;
+      if (i < 0 || j < 0 || j >= c.cats.length) return;
+      [c.cats[i], c.cats[j]] = [c.cats[j], c.cats[i]];
+    });
+    return json({ content });
+  }
+
+  if (action === 'cat_delete') {
+    let error = '';
+    const { content } = await update(env, c => {
+      error = '';
+      if (!c.cats.some(k => k.slug === data.slug)) return;
+      const n = c.photos.filter(p => p.cat === data.slug).length;
+      if (n) { error = `Er staan nog ${n === 1 ? '1 foto' : `${n} foto's`} in. Verplaats of verwijder die eerst.`; return; }
+      if (c.cats.length <= 1) { error = 'Je hebt minstens één categorie nodig.'; return; }
+      c.cats = c.cats.filter(k => k.slug !== data.slug);
+      delete c.texts[`cat_${data.slug}`];
+      delete c.texts[`prijs_${data.slug}`];
+    });
+    return json({ content, error });
+  }
+
+  if (action === 'photo_cat') {
+    // Foto naar een andere categorie verplaatsen; hij komt daar achteraan
+    let error = '';
+    const { content } = await update(env, c => {
+      error = '';
+      const i = c.photos.findIndex(p => p.id === data.id);
+      if (i < 0 || !c.cats.some(k => k.slug === c.photos[i].cat)) return;
+      if (!c.cats.some(k => k.slug === data.cat)) { error = 'Deze categorie bestaat niet meer.'; return; }
+      if (c.photos[i].cat === data.cat) return;
+      const [p] = c.photos.splice(i, 1);
+      p.cat = data.cat;
+      c.photos.push(p);
+    });
+    return json({ content, error });
   }
 
   return json({ error: 'Onbekende actie' }, 404);
