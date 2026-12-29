@@ -191,7 +191,6 @@ function render(res, c, ctx = {}) {
           el.setInnerContent(links.map(([h, t]) => `<a href="${h}"${cur(h)}>${esc(t)}</a>`).join(''), { html: true });
         }
         if (slot === 'catnav') el.setInnerContent(c.cats.map(k => `<a href="/${k.slug}"${cur(`/${k.slug}`)}>${esc(k.title)}</a>`).join(''), { html: true });
-        if (slot === 'soort') el.setInnerContent([...c.cats.map(k => k.title), 'Cadeaubon', 'Iets anders'].map(t => `<option>${esc(t)}</option>`).join(''), { html: true });
         if (slot === 'recent') {
           const r = v.recent;
           const col = (list, ratios) => `<div>${list.map((p, i) => p ? imgTag(p, { style: `aspect-ratio:${ratios[i]}`, sizes: '(min-width:900px) 40vw, 50vw' }) : '').join('')}</div>`;
@@ -216,6 +215,14 @@ function render(res, c, ctx = {}) {
         el.setInnerContent(email);
       },
     })
+    // Knop "Contact opnemen": opent een nieuwe mail naar het adres uit /beheer
+    .on('a[data-mailknop]', {
+      element(el) {
+        if (!email) return el.remove();
+        el.setAttribute('href', `mailto:${email}?subject=${encodeURIComponent('Aanvraag via de website')}`);
+        el.removeAttribute('hidden');
+      },
+    })
     .on('a[data-tel]', {
       element(el) {
         if (!tel) return el.remove();
@@ -231,7 +238,6 @@ function render(res, c, ctx = {}) {
         el.removeAttribute('hidden');
       },
     })
-    .on('form[data-form]', { element(el) { if (t.w3f_key) el.setAttribute('data-key', t.w3f_key); } })
     // Nette adressen: liefde.html → /liefde (de bestanden zelf blijven .html voor de voorbeeldweergave)
     .on('a[href$=".html"], a[href*=".html#"]', {
       element(el) {

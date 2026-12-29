@@ -109,12 +109,9 @@ Cloudflare maakt zelf de DNS-records en het certificaat (https) aan. www.veerlei
 7. Voer `npm run deploy` uit.
 8. Test: open https://veerleillegems.be/beheer. Je krijgt het inlogscherm van Cloudflare. Vul je e-mailadres in en daarna de code uit je mailbox.
 
-## Stap 6 — Contactformulier koppelen (Web3Forms)
+## Stap 6 — Knop "Contact opnemen"
 
-1. Ga naar **web3forms.com** en vul het e-mailadres in waar de aanvragen moeten toekomen. Om te testen kan dat het jouwe zijn, later dat van Veerle.
-2. Je krijgt een *Access Key* per mail.
-3. Plak die sleutel in **/beheer → Instellingen → Sleutel voor het contactformulier** en kies **Bewaren**.
-4. Test het formulier op de site.
+Vul bij **/beheer → Instellingen → E-mailadres op de site** het adres in waar de aanvragen moeten toekomen. De knop **Contact opnemen** opent dan bij de bezoeker een nieuwe mail naar dat adres. Is het veld leeg, dan verschijnt de knop niet.
 
 ## Stap 7 — Eigen e-mailadres (later, als Veerle beslist heeft)
 
@@ -143,7 +140,7 @@ Heb je vóór deze versie al teksten bewaard in /beheer, dan blijven die staan. 
 **Foto's**
 
 - Kies bovenaan een categorie, of *Foto van jezelf* voor bij Over mij.
-- **Categorieën toevoegen of aanpassen** (knop onder de categorieën): een nieuwe categorie toevoegen (naam + onderschrift), een naam wijzigen, de volgorde veranderen met de pijltjes of een lege categorie verwijderen. Een nieuwe categorie krijgt meteen een eigen pagina en verschijnt in het menu, op de draaiknop en in het contactformulier. Maximaal 8.
+- **Categorieën toevoegen of aanpassen** (knop onder de categorieën): een nieuwe categorie toevoegen (naam + onderschrift), een naam wijzigen, de volgorde veranderen met de pijltjes of een lege categorie verwijderen. Een nieuwe categorie krijgt meteen een eigen pagina en verschijnt in het menu en op de draaiknop. Maximaal 8.
 - **Categorie** bij een foto: kies een andere categorie om de foto te verplaatsen. Hij komt daar achteraan.
 - Kies **Foto's toevoegen**. Je mag er meerdere tegelijk kiezen. Ze worden automatisch verkleind.
 - De **eerste 3 foto's** van een categorie verschijnen bij "Draai aan de knop" op de homepage; de eerste (de omslag) staat in het midden. Met **‹ ›** schuif je een foto één plaats op. **Vooraan zetten** maakt er meteen de omslag van.
@@ -158,7 +155,7 @@ Heb je vóór deze versie al teksten bewaard in /beheer, dan blijven die staan. 
 
 **Prijzen (bij Teksten):** per categorie kun je een prijsindicatie invullen, bv. "Vanaf € 150 · 1 uur shoot · 15 bewerkte foto's". Leeg = niet tonen.
 
-**Instellingen:** hier vul je je e-mailadres, je Facebooklink, je gsm-nummer (voor bellen en WhatsApp) en de sleutel van het contactformulier in. Laat je een veld leeg, dan verschijnt het niet op de site.
+**Instellingen:** hier vul je je e-mailadres, je Facebooklink en je gsm-nummer (voor bellen en WhatsApp) in. Mails via de knop **Contact opnemen** komen op dat e-mailadres toe. Laat je een veld leeg, dan verschijnt het niet op de site.
 
 **Wettelijke gegevens:** werk je als zelfstandige (ook in bijberoep), dan moeten je adres en ondernemingsnummer op je site staan. Vul ze in bij Instellingen; ze verschijnen dan onderaan elke pagina en in de privacyverklaring.
 
@@ -179,5 +176,5 @@ Alles wat je bewaart, staat meteen online. Herlaad de site als je het niet direc
 - **Back-up van de inhoud:**
   `npx wrangler r2 object get veerle-fotos/content.json --file backup.json --remote`
 - **Opmaak of pagina's aanpassen:** pas `tools/build.py` of `public/css/style.css` aan en voer `npm run deploy` uit. Wat Veerle in de beheerpagina invulde, blijft bewaard: dat staat in R2, niet in de bestanden.
-- **Categorieën:** Veerle beheert ze zelf in /beheer; ze staan in `content.json` (veld `cats`). De lijst `CATS` in `tools/build.py` is enkel de start, zolang er nog niets bewaard is. Menu, draaiknop, lijst op de categoriepagina's, keuzelijst in het contactformulier en `sitemap.xml` maakt de Worker uit die inhoud. Oude adressen als `/liefde.html` sturen door naar `/liefde`.
+- **Categorieën:** Veerle beheert ze zelf in /beheer; ze staan in `content.json` (veld `cats`). De lijst `CATS` in `tools/build.py` is enkel de start, zolang er nog niets bewaard is. Menu, draaiknop, lijst op de categoriepagina's en `sitemap.xml` maakt de Worker uit die inhoud. Oude adressen als `/liefde.html` sturen door naar `/liefde`.
 - **Lokaal testen met het domein in `wrangler.jsonc`:** start met `npx wrangler dev --local-upstream 127.0.0.1:8787`, anders werkt `DEV=1` niet (de Worker ziet dan het echte domein).

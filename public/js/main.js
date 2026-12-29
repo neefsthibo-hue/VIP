@@ -1,4 +1,4 @@
-/* Veerle Illegems Photography — menu, slider, lightbox en contactformulier */
+/* Veerle Illegems Photography — menu, slider en lightbox */
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -202,7 +202,6 @@
       ['.insta', ':scope > .label, :scope > .handle'],
       ['.grid6', ':scope > img'],
       ['.stagger > div', ':scope > .pz'],
-      ['.contact .wrap', ':scope > form'],
       ['.gallery', ':scope > button', 3],
     ].forEach(([parents, kids, cols]) => $$(parents).forEach(p => {
       p.querySelectorAll(kids).forEach((el, i) => {
@@ -245,28 +244,4 @@
     addEventListener('resize', kick);
     kick();
   }
-
-  /* ---- contactformulier (Web3Forms) ---- */
-  $$('form[data-form]').forEach(form => {
-    const status = $('.status', form);
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const key = form.dataset.key;
-      if (!key || key.startsWith('JOUW')) {
-        status.textContent = 'Het formulier is nog niet gekoppeld. Stuur intussen een bericht via Instagram.';
-        return;
-      }
-      status.textContent = 'Bezig met versturen…';
-      const data = new FormData(form);
-      data.append('access_key', key);
-      try {
-        const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
-        if (!r.ok) throw new Error();
-        form.reset();
-        status.textContent = 'Bedankt! Je bericht is verstuurd. Ik neem snel contact met je op.';
-      } catch {
-        status.textContent = 'Versturen lukte niet. Stuur je bericht via Instagram of e-mail.';
-      }
-    });
-  });
 }

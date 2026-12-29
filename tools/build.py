@@ -79,7 +79,6 @@ TEXTS = {
     'review_naam': '',
     'email': '',
     'facebook': '',
-    'w3f_key': '',
     'telefoon': '',
     'adres': '',
     'kbo': '',
@@ -95,8 +94,6 @@ for slug, *_ in CATS:
     TEXTS[f'cat_{slug}'] = CAT_TEXTS[slug]
     TEXTS[f'prijs_{slug}'] = ''
 
-
-HOT = ("<script type=\"module\">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>")
 
 ICON_MENU = '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 1h28M0 11h28"/></svg>'
 ICON_X = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l18 18M20 2L2 20"/></svg>'
@@ -218,42 +215,24 @@ FOOTER = f'''<footer>
 '''
 
 
-def end(form=False):
-    return f'<script src="js/main.js"></script>\n{HOT if form else ""}\n</body>\n</html>\n'
+def end():
+    return f'<script src="js/main.js"></script>\n</body>\n</html>\n'
 
 
-def contact_block(prefix, heading=True):
-    opts = ''.join(f'<option>{c[1]}</option>' for c in CATS) + '<option>Cadeaubon</option><option>Iets anders</option>'
+def contact_block(heading=True):
     h = '<h2>Klaar om jouw momenten <em>vast te leggen?</em></h2>' if heading else '<h2>Vertel me over <em>jouw shoot</em></h2>'
     return f'''<section class="contact dark" id="contact">
-  <div class="wrap">
-    <div class="txt">
-      <span class="label">Contact</span>
-      {h}
-      <p>Vertel me wat je in gedachten hebt. Ik neem zo snel mogelijk contact met je op.</p>
-      <div>
-        <a href="#" data-email hidden></a>
-        <a href="#" data-tel hidden></a>
-        <a href="#" data-wa hidden>Stuur een WhatsApp</a>
-        <a href="{IG}">Instagram · @veerle.illegems</a>
-      </div>
+  <div class="txt">
+    <span class="label">Contact</span>
+    {h}
+    <p>Vertel me wat je in gedachten hebt. Ik neem zo snel mogelijk contact met je op.</p>
+    <a class="btn lilac" href="#" data-mailknop hidden>Contact opnemen</a>
+    <div>
+      <a href="#" data-email hidden></a>
+      <a href="#" data-tel hidden></a>
+      <a href="#" data-wa hidden>Stuur een WhatsApp</a>
+      <a href="{IG}">Instagram · @veerle.illegems</a>
     </div>
-    <form data-form data-key="JOUW-WEB3FORMS-SLEUTEL">
-      <input type="hidden" name="subject" value="Nieuwe aanvraag via de website">
-      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="two">
-        <label for="{prefix}-naam">Naam<input id="{prefix}-naam" name="naam" type="text" autocomplete="name" required></label>
-        <label for="{prefix}-mail">E-mail<input id="{prefix}-mail" name="email" type="email" autocomplete="email" required></label>
-      </div>
-      <div class="two">
-        <label for="{prefix}-soort">Soort shoot<select id="{prefix}-soort" name="soort" data-slot="soort">{opts}</select></label>
-        <label for="{prefix}-datum">Gewenste datum<input id="{prefix}-datum" name="datum" type="text" placeholder="optioneel"></label>
-      </div>
-      <label for="{prefix}-bericht">Jouw verhaal<textarea id="{prefix}-bericht" name="bericht" rows="3" required></textarea></label>
-      <button class="btn lilac" type="submit">Versturen</button>
-      <p class="fine">Je gegevens gebruik ik alleen om je aanvraag te beantwoorden. Lees meer in de <a href="privacy.html">privacyverklaring</a>.</p>
-      <p class="status" role="status" aria-live="polite"></p>
-    </form>
   </div>
 </section>
 '''
@@ -292,7 +271,7 @@ def home():
     }, ensure_ascii=False)
     return (head('Fotograaf Hoevenen & Antwerpen · Veerle Illegems Photography',
                  'Veerle Illegems is fotografe in Hoevenen, Stabroek, Kapellen, Ekeren, Brasschaat en Antwerpen: huwelijk, portret, huisdieren, events en fine art.',
-                 'Portfoliowebsite van een fotografe met een fotoslider, een draaiknop om tussen vijf fotocategorieën te wisselen, recent werk, een over-mij-blok, werkwijze en een contactformulier. Donkere en ivoorkleurige vlakken met een elegante schreefletter. Vergelijkbaar met een trouw- of portretfotografensite.',
+                 'Portfoliowebsite van een fotografe met een fotoslider, een draaiknop om tussen vijf fotocategorieën te wisselen, recent werk, een over-mij-blok, werkwijze en een knop om te mailen. Donkere en ivoorkleurige vlakken met een elegante schreefletter. Vergelijkbaar met een trouw- of portretfotografensite.',
                  '/', f'<script type="application/ld+json">{ld}</script>\n')
             + f'''<section class="hero">
   <div class="scrim" aria-hidden="true"></div>
@@ -340,9 +319,9 @@ def home():
   <div class="grid6" data-slot="insta">{insta_html()}</div>
 </section>
 
-{contact_block('h')}
+{contact_block()}
 {FOOTER}'''
-            + end(form=True))
+            + end())
 
 
 def cat_template():
@@ -416,7 +395,7 @@ def about_page():
 def contact_page():
     return (head('Contact · fotoshoot aanvragen · Veerle Illegems',
                  'Plan een fotoshoot met Veerle Illegems, fotografe in Hoevenen en omgeving. Ook cadeaubonnen.',
-                 'Contactpagina van een fotografe met een aanvraagformulier voor een fotoshoot (naam, e-mail, soort shoot, datum en bericht), plus Instagram.',
+                 'Contactpagina van een fotografe met een knop om een e-mail te sturen, plus Instagram.',
                  '/contact')
             + top(solid=True, current='contact.html')
             + '''
@@ -426,15 +405,15 @@ def contact_page():
   <p>Een huwelijk, een portret, je trouwe viervoeter of een event: vertel me waar je aan denkt.</p>
 </section>
 '''
-            + contact_block('c', heading=False)
+            + contact_block(heading=False)
             + FOOTER
-            + end(form=True))
+            + end())
 
 
 def privacy_page():
     return (head('Privacyverklaring · Veerle Illegems Photography',
                  'Hoe Veerle Illegems Photography omgaat met je persoonsgegevens.',
-                 'Privacyverklaring van een fotografe: welke gegevens het contactformulier verzamelt, waarvoor, hoe lang, en welke rechten je hebt.',
+                 'Privacyverklaring van een fotografe: welke gegevens ik verzamel, waarvoor, hoe lang, en welke rechten je hebt.',
                  '/privacy')
             + top(solid=True)
             + f'''
@@ -444,13 +423,13 @@ def privacy_page():
 </section>
 <section class="legaltext">
   <h2>Wie ben ik?</h2>
-  <p>Deze website is van Veerle Illegems (Veerle Illegems Photography), fotografe in Hoevenen. <span data-section="adres">Adres: <span data-text="adres"></span>. </span><span data-section="kbo">Ondernemingsnummer: <span data-text="kbo"></span>. </span>Vragen over je gegevens stel je via het <a href="contact.html">contactformulier</a><span data-section="email"> of per e-mail naar <span data-text="email"></span></span>.</p>
+  <p>Deze website is van Veerle Illegems (Veerle Illegems Photography), fotografe in Hoevenen. <span data-section="adres">Adres: <span data-text="adres"></span>. </span><span data-section="kbo">Ondernemingsnummer: <span data-text="kbo"></span>. </span>Vragen over je gegevens stel je via de <a href="contact.html">contactpagina</a><span data-section="email"> of per e-mail naar <span data-text="email"></span></span>.</p>
   <h2>Welke gegevens verzamel ik?</h2>
-  <p>Enkel wat je zelf invult in het contactformulier: je naam, je e-mailadres, het soort shoot, een gewenste datum en je bericht.</p>
+  <p>Enkel wat je me zelf stuurt als je contact opneemt: je naam, je e-mailadres of andere contactgegevens en wat er in je bericht staat.</p>
   <h2>Waarvoor gebruik ik ze?</h2>
   <p>Om je vraag te beantwoorden, een voorstel of offerte te maken en de shoot met je te plannen. Ik verkoop je gegevens niet en stuur je geen reclame zonder je toestemming.</p>
   <h2>Wie verwerkt ze nog?</h2>
-  <p>Het formulier wordt doorgestuurd via Web3Forms naar mijn mailbox. De website draait bij Cloudflare. Deze site gebruikt geen cookies om je te volgen en laadt geen advertenties of trackers.</p>
+  <p>Je e-mail komt toe in mijn mailbox bij Gmail (Google). De website draait bij Cloudflare. Deze site gebruikt geen cookies om je te volgen en laadt geen advertenties of trackers.</p>
   <h2>Hoe lang bewaar ik ze?</h2>
   <p>Zolang dat nodig is voor je aanvraag en de opvolging ervan. Word je klant, dan bewaar ik wat nodig is voor de boekhouding zo lang als de wet vraagt.</p>
   <h2>Foto's op deze site</h2>

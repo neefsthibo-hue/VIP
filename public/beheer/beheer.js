@@ -23,9 +23,8 @@
     ['review_naam', 'Naam en soort shoot', 1, 'Bijvoorbeeld: Lien & Tom · huwelijk'],
   ];
   const SETTINGS = [
-    ['email', 'E-mailadres op de site', 'email', 'Laat leeg om geen e-mailadres te tonen.'],
+    ['email', 'E-mailadres op de site', 'email', 'Hier komen de mails van de knop "Contact opnemen" toe. Leeg = geen knop en geen adres op de site.'],
     ['facebook', 'Link naar je Facebookpagina', 'url', 'Begint met https://www.facebook.com/ — leeg = geen Facebookknop.'],
-    ['w3f_key', 'Sleutel voor het contactformulier', 'text', 'Gratis aan te maken op web3forms.com. Berichten komen dan in je mailbox.'],
     ['telefoon', 'Gsm-nummer (bellen en WhatsApp)', 'tel', 'Bv. 0470 12 34 56. Leeg = niet tonen.'],
     ['h', 'Wettelijke gegevens'],
     ['adres', 'Adres van je zaak', 'text', 'Verplicht op je site zodra je als zelfstandige (ook in bijberoep) werkt.'],
